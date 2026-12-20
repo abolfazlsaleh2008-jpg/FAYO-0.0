@@ -1,24 +1,26 @@
-راهنمای کوتاه انتشار نسخه نهایی FAYO روی GitHub Pages و Supabase
-====================================================================
+FAYO 0.4.4 — Build 8 | GitHub Pages deployment
 
-۱. به‌روزرسانی دیتابیس Supabase (بدون حذف هیچ داده‌ای):
-   - وارد داشبورد پروژه Supabase با شناسه jxuznfuwfyyczcwzztpd شوید.
-   - به بخش SQL Editor بروید، محتوای فایل FAYO-0.4.3-supabase.sql را کپی و Run کنید.
-   - در خروجی بخش نهایی (L) مطمئن شوید ستون anon_execute برای توابع fayo_* مقدار false دارد.
+This bundle contains only the five static files needed by the current GitHub Pages PWA:
+- index.html
+- sw.js (cache v15)
+- manifest.json
+- icon-192.png
+- icon-512.png
 
-۲. انتشار فایل‌های استاتیک روی GitHub Pages (مخزن abolfazlsaleh2008-jpg/FAYO-0.0):
-   - فایل ZIP نهایی (FAYO-0.4.3-release.zip) را از حالت فشرده خارج کنید.
-   - فایل‌های اصلی سمت کلاینت شامل موارد زیر را در شاخه اصلی مخزن GitHub قرار دهید و Commit / Push کنید:
-     * index.html
-     * sw.js
-     * manifest.json
-     * icon-192.png
-     * icon-512.png
-   - (بسته کامل شامل فایل‌های مستندات و سرور اختیاری نیز درون ZIP موجود است.)
-   - در تنظیمات مخزن GitHub -> Settings -> Pages مطمئن شوید Source روی شاخه اصلی (root `/`) تنظیم است.
+Publish: extract this ZIP and upload/replace these five files at the ROOT of the existing
+FAYO-0.0 repository on branch main. Do not create a nested folder. Keep all other
+existing repository files unless you have independently confirmed they are obsolete.
 
-۳. نکات پس از انتشار:
-   - پس از Push، آدرس https://abolfazlsaleh2008-jpg.github.io/FAYO-0.0/ را باز کنید؛
-     Service Worker نسخه v14 به‌طور خودکار کش قبلی را جایگزین می‌کند.
-   - برای اطمینان از ورود کاربران، در Authentication -> URL Configuration پروژه Supabase،
-     آدرس https://abolfazlsaleh2008-jpg.github.io/FAYO-0.0/ را در Redirect URLs بررسی کنید.
+This is a static GitHub Pages app. package.json and server.js are not required for
+GitHub Pages deployment and are intentionally not included.
+
+DATABASE WARNING:
+No Supabase SQL migration is included. The SQL bundled in the source archives does not
+implement all security changes claimed in the AI Studio summary (notably the offline
+session overload restriction, student-only online count, and study-room anon policy).
+Do not run those SQL files as the claimed Build 8 security patch. Database changes need
+separate verification against the live schema and function definitions.
+
+Before replacing the live files, keep a backup of the current repository contents.
+After publishing, open the GitHub Pages URL and verify login, student/planner separation,
+offline behavior, and persisted reports on real devices.

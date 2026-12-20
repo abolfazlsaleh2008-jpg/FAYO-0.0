@@ -1,0 +1,23 @@
+FAYO 0.4.4 / Build 8 — verified bundle notes
+
+Verified from source archive:
+- Front-end declares APP_VERSION 0.4.4 and APP_BUILD 8.
+- Service Worker cache name is fayo-pwa-v15.
+- Authentication error handling includes clearer Supabase error messages.
+- Auth endpoint requests no longer inherit a stale workspace bearer token; explicit
+  Authorization headers remain available for calls that require them.
+- Student presence registration now checks that the active system is student.
+- Manifest and both PWA icon files are included.
+
+Validation performed during packaging:
+- Both inline JavaScript blocks pass node --check.
+- sw.js passes node --check.
+- No duplicate HTML IDs detected.
+- No service-role key/private-key marker detected in index.html.
+- ZIP integrity verified after creation.
+
+Not claimed / not included:
+- Supabase security migration is NOT included or approved for execution.
+- Database behavior and live login/offline flows have not been integration-tested here.
+- The 12-file count from the AI Studio message is not reproduced; this deployable
+  GitHub Pages bundle intentionally contains 7 files including these notes.

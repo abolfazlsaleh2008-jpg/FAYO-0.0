@@ -1535,8 +1535,8 @@
 // ==================== CONFIG & SUPABASE NATIVE CLIENT ====================
 const SUPABASE_URL = 'https://jxuznfuwfyyczcwzztpd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_gA3uiitTjZrU5ApQRjYxOQ_N9oLJqlN';
-const APP_VERSION = '0.4.3';
-const APP_BUILD = 7;
+const APP_VERSION = '0.4.4';
+const APP_BUILD = 8;
 
 const WEEK_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
 const LEAGUES = [
@@ -1935,11 +1935,19 @@ async function sbFetch(path, options = {}, timeoutMs = 10000, authSystem = 'stud
       'Content-Type': 'application/json',
       ...optHeaders
     };
-    if (!headers['Authorization'] && !headers['authorization']) {
-      const token = isAuthEndpoint ? '' : customToken;
-      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    // Auth endpoints never inherit a stale workspace token. Preserve an explicit
+    // bearer token when the caller is updating the authenticated user (/auth/v1/user).
+    if (!isAuthEndpoint && !Object.keys(headers).some(key => key.toLowerCase() === 'authorization') && customToken) {
+      headers.Authorization = 'Bearer ' + customToken;
     }
-    const res = await fetch(SUPABASE_URL + path, { ...options, headers, signal: controller.signal });
+
+    const res = await fetch(SUPABASE_URL + path, {
+      ...options,
+      headers,
+      signal: controller.signal,
+      cache: 'no-store'
+    });
     clearTimeout(id);
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, data };
@@ -1949,17 +1957,21 @@ async function sbFetch(path, options = {}, timeoutMs = 10000, authSystem = 'stud
   }
 }
 
-function translateAuthError(msg) {
-  if (!msg) return 'ورود یا ثبت‌نام انجام نشد. دوباره تلاش کنید.';
-  const m = String(msg).toLowerCase();
-  if (m.includes('invalid login')) return 'ایمیل یا رمز عبور اشتباه است.';
-  if (m.includes('not confirmed')) return 'ایمیل شما هنوز تأیید نشده است؛ لینک تأیید ارسال‌شده به ایمیل را باز کنید.';
-  if (m.includes('already registered') || m.includes('already exists')) return 'این ایمیل قبلاً ثبت شده است؛ از بخش «ورود به حساب» وارد شوید.';
-  if (m.includes('signups not allowed') || m.includes('signup_disabled')) return 'ثبت‌نام جدید موقتاً در تنظیمات سرور غیرفعال است.';
-  if (m.includes('rate limit') || m.includes('too many') || m.includes('for security purposes')) return 'تعداد درخواست‌ها زیاد است؛ چند دقیقه بعد دوباره تلاش کنید.';
-  if (m.includes('password')) return 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
-  if (m.includes('email') && m.includes('invalid')) return 'فرمت ایمیل وارد شده معتبر نیست.';
-  return msg;
+function translateAuthError(msg, details = {}) {
+  const raw = String(msg || details.msg || details.message || details.error_description || details.error || '').trim();
+  const code = String(details.code || details.error_code || '').trim();
+  const m = (raw + ' ' + code).toLowerCase();
+  if (m.includes('invalid login') || m.includes('invalid_credentials')) return 'ایمیل یا رمز عبور اشتباه است.';
+  if (m.includes('not confirmed') || m.includes('email_not_confirmed')) return 'ایمیل شما هنوز تأیید نشده است؛ ابتدا ایمیل تأیید را باز کنید.';
+  if (m.includes('already registered') || m.includes('already exists') || m.includes('user_already_exists')) return 'این ایمیل قبلاً ثبت شده است؛ از بخش ورود استفاده کنید.';
+  if (m.includes('signups not allowed') || m.includes('signup_disabled')) return 'ثبت‌نام جدید در تنظیمات Auth پروژه Supabase غیرفعال است.';
+  if (m.includes('rate limit') || m.includes('too many') || m.includes('for security purposes') || m.includes('over_email_send_rate_limit')) return 'محدودیت تعداد درخواست‌های ورود/ایمیل فعال شده است؛ کمی بعد دوباره تلاش کنید.';
+  if (m.includes('provider is not enabled') || m.includes('email_provider_disabled')) return 'ورود با ایمیل در Authentication → Providers پروژه Supabase فعال نیست.';
+  if (m.includes('password')) return 'رمز عبور معتبر نیست؛ حداقل طول مجاز را بررسی کنید.';
+  if (m.includes('email') && m.includes('invalid')) return 'فرمت ایمیل واردشده معتبر نیست.';
+  if (m.includes('unexpected_failure') || m.includes('internal server error')) return 'Supabase خطای داخلی احراز هویت برگرداند. کد خطا: ' + (code || 'unexpected_failure') + '؛ تنظیمات Auth و گزارش‌های Auth Logs باید بررسی شوند.';
+  if (raw) return raw.slice(0, 240) + (code ? ' (کد: ' + code + ')' : '');
+  return 'پاسخ نامشخص از Supabase دریافت شد' + (code ? ' (کد: ' + code + ')' : '') + '. وضعیت HTTP: ' + (details.status || 'نامشخص');
 }
 
 // ==================== AUTH FLOW ====================
@@ -2146,7 +2158,7 @@ async function handleAuthSubmit() {
       return;
     }
 
-    msgEl.textContent = translateAuthError(res.data?.error_description || res.data?.msg || res.data?.message);
+    msgEl.textContent = translateAuthError(res.data?.error_description || res.data?.msg || res.data?.message, { ...res.data, status: res.status });
   } finally {
     if (attemptId === authSubmitSeq) {
       authSubmitInFlight = false;
@@ -3949,9 +3961,11 @@ async function submitSystemCredentials() {
     accessToken = loginRes.data.access_token || '';
     userMeta = loginRes.data.user?.user_metadata || {};
   } else {
-    msgEl.textContent = loginRes.networkError || loginRes.status >= 500
-      ? 'اتصال به سرور برقرار نشد. اینترنت را بررسی کنید.'
-      : 'ایمیل یا رمز عبور اشتباه است. اگر حساب ندارید، ابتدا ثبت‌نام کنید.';
+    msgEl.textContent = loginRes.networkError
+      ? (loginRes.timeout ? 'پاسخ Supabase در زمان تعیین‌شده نرسید؛ اتصال شبکه را بررسی کنید.' : 'ارتباط شبکه با Supabase برقرار نشد؛ DNS، اینترنت و دسترسی دامنه را بررسی کنید.')
+      : (Number(loginRes.status) >= 500
+          ? translateAuthError(loginRes.data?.msg || loginRes.data?.message || loginRes.data?.error_description, { ...loginRes.data, status: loginRes.status })
+          : translateAuthError(loginRes.data?.error_description || loginRes.data?.msg || loginRes.data?.message, { ...loginRes.data, status: loginRes.status }));
     return;
   }
 
@@ -4989,8 +5003,9 @@ async function recordInstallAndPresence() {
       }
     }
 
-    // Register presence only for authenticated Student workspace so the
-    // online student badge reflects actual online students (10s active window).
+    // Register presence only while the authenticated Student workspace is active.
+    // A background Student session must not count time spent in the Planner.
+    if (state.activeSystem !== 'student') return;
     const studentSession = state.user;
     if (!studentSession || studentSession.offline || !studentSession.access_token) return;
     const res = await sbFetch('/rest/v1/rpc/fayo_v3_app_status', {

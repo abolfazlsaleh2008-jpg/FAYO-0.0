@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'fayo-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v14`;
+const CACHE_NAME = `${CACHE_PREFIX}v15`;
 const SHELL_ASSETS = ['./', './index.html'];
 const OPTIONAL_ASSETS = [
   './manifest.json',
