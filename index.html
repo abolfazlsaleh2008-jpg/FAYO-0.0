@@ -82,17 +82,39 @@
     box-shadow: 0 20px 50px rgba(0,0,0,0.45);
   }
   .brand-logo {
-    width: 64px; height: 64px; border-radius: 20px;
-    background: transparent;
+    width: 68px; height: 68px; border-radius: 20px;
+    background: #090d1f;
+    border: 1.5px solid rgba(139, 92, 246, 0.58);
     display: flex; align-items: center; justify-content: center;
     font-size: 26px; font-weight: 900; color: #fff; margin: 0 auto 10px;
-    box-shadow: 0 10px 25px var(--primary-glow);
+    box-shadow: 0 0 24px rgba(59, 130, 246, 0.45), 0 0 12px rgba(168, 85, 247, 0.35);
     overflow: hidden;
   }
   .brand-logo img {
     display: block; width: 100%; height: 100%; object-fit: cover;
-    opacity: 1 !important; filter: none !important;
+    opacity: 1 !important; filter: saturate(1.12) brightness(1.06) !important;
     mix-blend-mode: normal; border-radius: inherit;
+  }
+  .auth-sys-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+  }
+  .auth-sys-btn {
+    padding: 10px 8px; border-radius: 14px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: var(--text); cursor: pointer;
+    text-align: center; transition: all 0.16s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .auth-sys-btn strong { font-size: 12px; font-weight: 800; }
+  .auth-sys-btn span { font-size: 10px; color: var(--muted); }
+  .auth-sys-btn.active {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 18%, var(--surface-2));
+    box-shadow: 0 0 0 1px var(--primary-glow), 0 6px 16px var(--primary-glow);
+  }
+  .auth-sys-btn.active.general {
+    border-color: #06b6d4;
+    background: rgba(6, 182, 212, 0.16);
+    box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35), 0 6px 16px rgba(6, 182, 212, 0.28);
   }
 
   /* Top Header */
@@ -293,12 +315,24 @@
   }
 
   /* Full-Space Independent General Mode */
-  body.general-space {
+  body.general-space,
+  body.general-space[data-theme="midnight"] {
     --bg: #07131f;
     --surface: #0e2236;
     --surface-2: #15314d;
     --primary: #06b6d4;
     --primary-glow: rgba(6, 182, 212, 0.36);
+    --text: #ecfeff;
+    --muted: #7dd3fc;
+  }
+  body.general-space[data-theme="emerald"] {
+    --bg: #051f1a;
+    --surface: #0b2e27;
+    --surface-2: #124036;
+    --primary: #14b8a6;
+    --primary-glow: rgba(20, 184, 166, 0.34);
+    --text: #ecfdf5;
+    --muted: #6ee7b7;
   }
   body.general-space[data-theme="daylight"] {
     --bg: #eef6fb;
@@ -308,9 +342,20 @@
     --primary-glow: rgba(2, 132, 199, 0.24);
     --text: #082f49;
     --muted: #33658a;
+    --border: rgba(8, 47, 73, 0.14);
+  }
+  body.general-space[data-theme="sand"] {
+    --bg: #faf5eb;
+    --surface: #fffdf8;
+    --surface-2: #efe5d5;
+    --primary: #0284c7;
+    --primary-glow: rgba(2, 132, 199, 0.2);
+    --text: #292524;
+    --muted: #78716c;
+    --border: rgba(41, 37, 36, 0.12);
   }
   body.general-space .brand-logo {
-    background: linear-gradient(135deg, var(--primary), #0ea5e9);
+    background: #07131f;
   }
   body.general-space .nav-item.home-center .home-orb {
     background: linear-gradient(135deg, var(--primary), #0ea5e9);
@@ -688,11 +733,24 @@
 <!-- AUTH SCREEN -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-card">
-    <div class="brand-logo"><img src="./icon-192.png" alt="FAYO" width="64" height="64"></div>
+    <div class="brand-logo"><img src="./icon-192.png" alt="FAYO" width="68" height="68" loading="eager" decoding="sync" onerror="this.style.display='none';this.parentNode.innerHTML='<svg viewBox=\'0 0 64 64\' width=\'44\' height=\'44\'><defs><linearGradient id=\'fg\' x1=\'0\' y1=\'0\' x2=\'1\' y2=\'1\'><stop offset=\'0%\' stop-color=\'#a855f7\'/><stop offset=\'55%\' stop-color=\'#38bdf8\'/><stop offset=\'100%\' stop-color=\'#f59e0b\'/></linearGradient></defs><path d=\'M18 48V18c0-3 2-5 5-5h23l-4 8H27v8h14l-3 8H27v11z\' fill=\'url(#fg)\'/></svg>';"></div>
     <h2 style="text-align:center;margin:0 0 4px;font-size:20px;">فایو (FAYO)</h2>
-    <p style="text-align:center;color:var(--muted);font-size:12px;margin:0 0 16px;">سیستم هوشمند مطالعه، برنامه‌ریزی و پیشرفت تحصیلی</p>
+    <p id="authSubtitle" style="text-align:center;color:var(--muted);font-size:12px;margin:0 0 14px;">سیستم هوشمند مطالعه، برنامه‌ریزی و پیشرفت تحصیلی</p>
 
     <div id="authNormalForm">
+      <!-- Pre-login Independent System Selector -->
+      <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;text-align:center;">ابتدا نوع سیستم خود را انتخاب کنید:</div>
+      <div id="authSystemSelector" class="auth-sys-grid">
+        <button type="button" id="authSysStudentBtn" class="auth-sys-btn active" onclick="setAuthSystem('student', true)">
+          <strong>🎓 سیستم دانش‌آموزی</strong>
+          <span>مطالعه، آزمون و گزارش درسی</span>
+        </button>
+        <button type="button" id="authSysGeneralBtn" class="auth-sys-btn general" onclick="setAuthSystem('general', true)">
+          <strong>🌐 سیستم پلنر</strong>
+          <span>برنامه‌ریزی شخصی و پروژه</span>
+        </button>
+      </div>
+
       <div class="grid-2" style="margin-bottom:12px;">
         <button type="button" id="authModeLoginBtn" class="btn btn-primary" onclick="setAuthMode('login')">ورود به حساب</button>
         <button type="button" id="authModeRegBtn" class="btn btn-ghost" onclick="setAuthMode('register')">ساخت حساب جدید</button>
@@ -700,15 +758,37 @@
 
       <div id="regFields" style="display:none;">
         <input type="text" id="authName" placeholder="نام و نام خانوادگی (مثلاً: علی رضایی)">
+        <div id="regStudentFields" class="grid-2">
+          <select id="authGrade">
+            <option value="دهم">پایه دهم</option>
+            <option value="یازدهم">پایه یازدهم</option>
+            <option value="دوازدهم" selected>پایه دوازدهم</option>
+            <option value="پشت کنکوری">پشت کنکوری</option>
+          </select>
+          <select id="authMajor">
+            <option value="تجربی" selected>علوم تجربی</option>
+            <option value="ریاضی">ریاضی و فیزیک</option>
+            <option value="انسانی">علوم انسانی</option>
+          </select>
+        </div>
+        <div id="regGeneralFields" class="grid-2" style="display:none;">
+          <select id="authGenPresetMin">
+            <option value="25">بلاک تمرکز: ۲۵ دقیقه</option>
+            <option value="45" selected>بلاک تمرکز: ۴۵ دقیقه</option>
+            <option value="60">بلاک تمرکز: ۶۰ دقیقه</option>
+            <option value="90">بلاک تمرکز: ۹۰ دقیقه</option>
+          </select>
+          <input type="number" id="authGenDailyGoal" placeholder="هدف روزانه (دقیقه)" min="15" max="720" value="120">
+        </div>
       </div>
 
       <input type="email" id="authEmail" placeholder="ایمیل شما (مثلاً: student@gmail.com)" dir="ltr">
       <input type="password" id="authPassword" placeholder="رمز عبور (حداقل ۶ کاراکتر)" dir="ltr">
 
-      <button type="button" id="authSubmitBtn" class="btn btn-primary btn-block" onclick="handleAuthSubmit()">ورود به فایو</button>
+      <button type="button" id="authSubmitBtn" class="btn btn-primary btn-block" onclick="handleAuthSubmit()">ورود به سیستم دانش‌آموزی</button>
       <button type="button" class="btn btn-ghost btn-block" style="margin-top:7px;" onclick="sendPasswordRecovery()">رمز عبورم را فراموش کرده‌ام</button>
       <div style="height:8px;"></div>
-      <button type="button" class="btn btn-ghost btn-block" onclick="enterOfflineMode()">ورود آفلاین / ادامه بدون اینترنت (نت ملی)</button>
+      <button type="button" id="offlineEnterBtn" class="btn btn-ghost btn-block" onclick="enterOfflineMode()">ورود آفلاین / ادامه بدون اینترنت (نت ملی)</button>
     </div>
 
     <div id="passwordRecoveryPanel" style="display:none;">
@@ -1013,7 +1093,7 @@
 
       <!-- App Version & Update Check -->
       <div class="card">
-        <div class="card-title"><span>🔄 نسخه برنامه و به‌روزرسانی</span><span class="pill">v0.3.0 (Build 3)</span></div>
+        <div class="card-title"><span>🔄 نسخه برنامه و به‌روزرسانی</span><span id="appVersionBadge" class="pill">v0.4.3 (Build 7)</span></div>
         <div id="latestReleaseInfo" style="font-size:12px;color:var(--muted);margin-bottom:8px;">نسخه فعلی به‌روز است.</div>
         <button type="button" class="btn btn-ghost btn-block" onclick="checkAppUpdates()">بررسی نسخه جدید</button>
       </div>
@@ -1022,8 +1102,8 @@
       <div id="adminReleasePanel" class="card pro-card" style="display:none;">
         <div class="card-title"><span>🛡️ پنل مدیر: انتشار به‌روزرسانی عمومی</span><span class="pro-tag">ADMIN</span></div>
         <div class="grid-2">
-          <input type="text" id="relVersion" placeholder="نسخه (مثلاً 0.4.0)">
-          <input type="number" id="relBuild" placeholder="شماره ساخت (مثلاً 4)">
+          <input type="text" id="relVersion" placeholder="نسخه (مثلاً 0.4.3)">
+          <input type="number" id="relBuild" placeholder="شماره ساخت (مثلاً 7)">
         </div>
         <input type="text" id="relUrl" placeholder="لینک دانلود مستقیم">
         <textarea id="relNotes" rows="2" placeholder="توضیحات تغییرات نسخه جدید"></textarea>
@@ -1035,10 +1115,14 @@
     <section id="view-GENERAL" class="tab-view">
       <div class="gen-space-banner">
         <div>
-          <strong style="color:var(--primary);display:block;">📅 پلنر • فضای مستقل بزرگسالان و حرفه‌ای</strong>
+          <strong style="color:var(--primary);display:block;">📅 پلنر • فضای مستقل برنامه‌ریزی و پروژه</strong>
           <span style="color:var(--muted);font-size:11px;" id="genAccountTag">حساب پلنر فعال</span>
+          <span style="color:var(--primary);font-size:10px;display:block;margin-top:2px;" id="genDailyGoalStatus">هدف تمرکز امروز: ۰ از ۱۲۰ دقیقه</span>
         </div>
-        <button type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;" onclick="logoutSystem('general')">خروج پلنر</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn btn-ghost" style="padding:6px 9px;font-size:11px;" onclick="exportGeneralCSV()" title="خروجی CSV گزارش‌های پلنر">CSV</button>
+          <button type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;" onclick="logoutSystem('general')">خروج پلنر</button>
+        </div>
       </div>
 
       <!-- ICON 1 (تمرکز / تقویم پیوست‌ها / بلاک زمانی و عادت‌ها) -->
@@ -1288,79 +1372,113 @@
       <h3 style="margin:0;"><span id="profAvatarIcon">🎓</span> پروفایل و تنظیمات حساب</h3>
       <button type="button" class="btn btn-ghost" style="padding:4px 10px;" onclick="closeModal('profileModal')">✕</button>
     </div>
-    <div class="stat-box" style="text-align:right;margin-bottom:10px;">
-      <div style="font-weight:900;font-size:15px;" id="profName">کاربر فایو</div>
-      <div style="font-size:12px;color:var(--muted);" id="profEmail">-</div>
-      <div style="font-size:12px;margin-top:4px;" id="profMeta">پایه دوازدهم • تجربی</div>
-      <div style="margin-top:6px;"><span id="profPlanTag" class="badge">نسخه رایگان</span></div>
-    </div>
 
-    <!-- Editable Profile, Avatar, Grade, Major & Theme -->
-    <div class="card" style="padding:10px;margin-bottom:10px;">
-      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">✏️ ویرایش پروفایل، پایه، رشته و تم</div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;justify-content:center;flex-wrap:wrap;" id="profAvatarPicker">
-        <label class="btn btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;cursor:pointer;">
-          🖼️ انتخاب عکس از گالری
-          <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarGalleryUpload(event)">
-        </label>
-        <button type="button" class="preset-chip" onclick="selectAvatar('🎓')">🎓</button>
-        <button type="button" class="preset-chip" onclick="selectAvatar('🚀')">🚀</button>
-        <button type="button" class="preset-chip" onclick="selectAvatar('🧠')">🧠</button>
-        <button type="button" class="preset-chip" onclick="selectAvatar('📚')">📚</button>
-        <button type="button" class="preset-chip" onclick="selectAvatar('👑')">👑</button>
+    <!-- Student-Only Profile & PRO Section -->
+    <div id="studentProfileSection">
+      <div class="stat-box" style="text-align:right;margin-bottom:10px;">
+        <div style="font-weight:900;font-size:15px;" id="profName">کاربر فایو</div>
+        <div style="font-size:12px;color:var(--muted);" id="profEmail">-</div>
+        <div style="font-size:12px;margin-top:4px;" id="profMeta">پایه دوازدهم • تجربی</div>
+        <div style="margin-top:6px;"><span id="profPlanTag" class="badge">نسخه رایگان</span></div>
       </div>
-      <input type="text" id="editProfName" placeholder="نام و نام خانوادگی">
-      <div class="grid-2">
-        <select id="editProfGrade">
-          <option value="دهم">پایه دهم</option>
-          <option value="یازدهم">پایه یازدهم</option>
-          <option value="دوازدهم">پایه دوازدهم</option>
-          <option value="پشت کنکوری">پشت کنکوری</option>
-        </select>
-        <select id="editProfMajor">
-          <option value="تجربی">علوم تجربی</option>
-          <option value="ریاضی">ریاضی و فیزیک</option>
-          <option value="انسانی">علوم انسانی</option>
-        </select>
-      </div>
-      <select id="editProfTheme" onchange="selectTheme(this.value, THEMES.find(t=>t.id===this.value)?.pro)">
-        <option value="midnight">تم: آبی نیمه‌شب (رایگان)</option>
-        <option value="emerald">تم: سبز زمردی (رایگان)</option>
-        <option value="daylight">تم: روشن روز (رایگان)</option>
-        <option value="sand">تم: کرم کاغذی (رایگان)</option>
-        <option value="royal_gold">تم: طلای سلطنتی (PRO)</option>
-        <option value="cyber_violet">تم: بنفش سایبری (PRO)</option>
-        <option value="crimson_obsidian">تم: یاقوت تیره (PRO)</option>
-        <option value="ocean_abyss">تم: اعماق اقیانوس (PRO)</option>
-        <option value="aurora_mint">تم: شفق نعنایی (PRO)</option>
-        <option value="amoled_pure">تم: مشکی مطلق AMOLED (PRO)</option>
-      </select>
-      <button type="button" class="btn btn-primary btn-block" onclick="saveProfileEdits()">💾 ذخیره تغییرات پروفایل</button>
-    </div>
 
-    <div id="proSectionCard" class="card pro-card" style="padding:10px;">
-      <div style="font-size:12px;font-weight:800;color:var(--pro);margin-bottom:6px;">👑 قابلیت‌های ویژه نسخه PRO:</div>
-      <ul style="margin:0;padding-right:18px;font-size:11px;line-height:1.8;color:var(--text);">
-        <li>تحلیل هوشمند تعادل دروس و شناسایی نقاط ضعف</li>
-        <li>چیدمان خودکاربرنامه هفتگی از شنبه تا جمعه</li>
-        <li>ثبت و نمودار روند تراز و درصد آزمون‌ها</li>
-        <li>مرور فاصله‌دار هوشمند (۱، ۳، ۶، ۱۲ و ۳۰ روزه)</li>
-        <li>انتخاب صفحه شروع دلخواه برنامه</li>
-        <li>دسترسی به ۶ تم اختصاصی PRO</li>
-      </ul>
-      <div id="proActivateBox" style="margin-top:8px;">
-        <div style="display:flex;gap:6px;">
-          <input type="text" id="proCodeInput" placeholder="کد فعال‌سازی PRO را وارد کنید" style="margin-bottom:0;">
-          <button type="button" class="btn btn-pro" onclick="activateProCode()">فعال‌سازی</button>
+      <!-- Editable Profile, Avatar, Grade, Major & Theme -->
+      <div class="card" style="padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">✏️ ویرایش پروفایل، پایه، رشته و تم</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;justify-content:center;flex-wrap:wrap;" id="profAvatarPicker">
+          <label class="btn btn-ghost" style="margin:0;padding:6px 10px;font-size:11px;cursor:pointer;">
+            🖼️ انتخاب عکس از گالری
+            <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarGalleryUpload(event)">
+          </label>
+          <button type="button" class="preset-chip" onclick="selectAvatar('🎓')">🎓</button>
+          <button type="button" class="preset-chip" onclick="selectAvatar('🚀')">🚀</button>
+          <button type="button" class="preset-chip" onclick="selectAvatar('🧠')">🧠</button>
+          <button type="button" class="preset-chip" onclick="selectAvatar('📚')">📚</button>
+          <button type="button" class="preset-chip" onclick="selectAvatar('👑')">👑</button>
         </div>
-        <div id="proActiveStatusRow" style="display:none;margin-top:8px;align-items:center;justify-content:space-between;gap:6px;">
-          <span style="font-size:11px;color:var(--success);font-weight:700;">✅ اشتراک ویژه PRO برای این حساب فعال است</span>
-          <button type="button" id="adminToggleFreeBtn" class="btn btn-ghost" style="display:none;padding:4px 8px;font-size:10px;" onclick="toggleAdminProPreview()">تست حالت رایگان</button>
+        <input type="text" id="editProfName" placeholder="نام و نام خانوادگی">
+        <div class="grid-2">
+          <select id="editProfGrade">
+            <option value="دهم">پایه دهم</option>
+            <option value="یازدهم">پایه یازدهم</option>
+            <option value="دوازدهم">پایه دوازدهم</option>
+            <option value="پشت کنکوری">پشت کنکوری</option>
+          </select>
+          <select id="editProfMajor">
+            <option value="تجربی">علوم تجربی</option>
+            <option value="ریاضی">ریاضی و فیزیک</option>
+            <option value="انسانی">علوم انسانی</option>
+          </select>
+        </div>
+        <select id="editProfTheme" onchange="selectTheme(this.value, THEMES.find(t=>t.id===this.value)?.pro)">
+          <option value="midnight">تم: آبی نیمه‌شب (رایگان)</option>
+          <option value="emerald">تم: سبز زمردی (رایگان)</option>
+          <option value="daylight">تم: روشن روز (رایگان)</option>
+          <option value="sand">تم: کرم کاغذی (رایگان)</option>
+          <option value="royal_gold">تم: طلای سلطنتی (PRO)</option>
+          <option value="cyber_violet">تم: بنفش سایبری (PRO)</option>
+          <option value="crimson_obsidian">تم: یاقوت تیره (PRO)</option>
+          <option value="ocean_abyss">تم: اعماق اقیانوس (PRO)</option>
+          <option value="aurora_mint">تم: شفق نعنایی (PRO)</option>
+          <option value="amoled_pure">تم: مشکی مطلق AMOLED (PRO)</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveProfileEdits()">💾 ذخیره تغییرات پروفایل</button>
+      </div>
+
+      <div id="proSectionCard" class="card pro-card" style="padding:10px;">
+        <div style="font-size:12px;font-weight:800;color:var(--pro);margin-bottom:6px;">👑 قابلیت‌های ویژه نسخه PRO:</div>
+        <ul style="margin:0;padding-right:18px;font-size:11px;line-height:1.8;color:var(--text);">
+          <li>تحلیل هوشمند تعادل دروس و شناسایی نقاط ضعف</li>
+          <li>چیدمان خودکاربرنامه هفتگی از شنبه تا جمعه</li>
+          <li>ثبت و نمودار روند تراز و درصد آزمون‌ها</li>
+          <li>مرور فاصله‌دار هوشمند (۱، ۳، ۶، ۱۲ و ۳۰ روزه)</li>
+          <li>انتخاب صفحه شروع دلخواه برنامه</li>
+          <li>دسترسی به ۶ تم اختصاصی PRO</li>
+        </ul>
+        <div id="proActivateBox" style="margin-top:8px;">
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="proCodeInput" placeholder="کد فعال‌سازی PRO را وارد کنید" style="margin-bottom:0;">
+            <button type="button" class="btn btn-pro" onclick="activateProCode()">فعال‌سازی</button>
+          </div>
+          <div id="proActiveStatusRow" style="display:none;margin-top:8px;align-items:center;justify-content:space-between;gap:6px;">
+            <span id="proActiveStatusText" style="font-size:11px;color:var(--success);font-weight:700;">✅ اشتراک ویژه PRO برای این حساب فعال است</span>
+            <button type="button" id="adminToggleFreeBtn" class="btn btn-ghost" style="display:none;padding:4px 8px;font-size:10px;" onclick="toggleAdminProPreview()">تست حالت رایگان</button>
+          </div>
         </div>
       </div>
+
+      <button type="button" class="btn btn-danger btn-block" onclick="logoutUser()">خروج از سیستم دانش‌آموزی</button>
     </div>
 
-    <button type="button" class="btn btn-danger btn-block" onclick="logoutUser()">خروج از حساب کاربری</button>
+    <!-- Planner-Only Profile & Preferences Section (Independent of Student) -->
+    <div id="generalProfileSection" style="display:none;">
+      <div class="stat-box" style="text-align:right;margin-bottom:10px;">
+        <div style="font-weight:900;font-size:15px;" id="genProfName">کاربر پلنر</div>
+        <div style="font-size:12px;color:var(--muted);" id="genProfEmail">-</div>
+        <div style="font-size:11px;color:var(--primary);margin-top:4px;">🌐 حساب مستقل سیستم پلنر و برنامه‌ریزی شخصی</div>
+      </div>
+      <div class="card" style="padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">⚙️ تنظیمات اختصاصی پلنر</div>
+        <input type="text" id="editGenProfName" placeholder="نام نمایشی در پلنر">
+        <div class="grid-2">
+          <select id="editGenPresetMin">
+            <option value="25">بلاک پیش‌فرض: ۲۵ دقیقه</option>
+            <option value="45">بلاک پیش‌فرض: ۴۵ دقیقه</option>
+            <option value="60">بلاک پیش‌فرض: ۶۰ دقیقه</option>
+            <option value="90">بلاک پیش‌فرض: ۹۰ دقیقه</option>
+          </select>
+          <input type="number" id="editGenDailyGoal" placeholder="هدف روزانه (دقیقه)" min="15" max="720" value="120">
+        </div>
+        <select id="editGenTheme" onchange="selectGeneralTheme(this.value)">
+          <option value="midnight">تم پلنر: آبی یخی و سرمه‌ای</option>
+          <option value="emerald">تم پلنر: سبز آرامش</option>
+          <option value="daylight">تم پلنر: روشن روز</option>
+          <option value="sand">تم پلنر: کرم کاغذی</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveGeneralProfileEdits()">💾 ذخیره تنظیمات پلنر</button>
+      </div>
+      <button type="button" class="btn btn-danger btn-block" onclick="closeModal('profileModal'); logoutSystem('general')">خروج از سیستم پلنر</button>
+    </div>
   </div>
 </div>
 
@@ -1417,8 +1535,8 @@
 // ==================== CONFIG & SUPABASE NATIVE CLIENT ====================
 const SUPABASE_URL = 'https://jxuznfuwfyyczcwzztpd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_gA3uiitTjZrU5ApQRjYxOQ_N9oLJqlN';
-const APP_VERSION = '0.4.2';
-const APP_BUILD = 6;
+const APP_VERSION = '0.4.3';
+const APP_BUILD = 7;
 
 const WEEK_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
 const LEAGUES = [
@@ -1456,9 +1574,11 @@ let state = {
   activeSystem: 'student',
   generalSubTab: 'FOCUS',
   isPro: false,
+  proExpiresAt: null,
   isAdmin: false,
   theme: 'midnight',
   startPage: 'HOME',
+  studentPrefsUpdatedAt: 0,
   subjects: [...DEFAULT_SUBJECTS],
   sessions: [],
   plans: [],
@@ -1475,7 +1595,10 @@ let state = {
     focusSessions: [],
     habits: [],
     goals: [],
-    notes: []
+    notes: [],
+    deepWorkTimer: null,
+    theme: 'midnight',
+    prefs: { displayName: '', defaultPresetMin: 45, dailyGoalMin: 120, updatedAt: 0 }
   },
   timer: {
     status: 'idle', // idle | running | resting
@@ -1489,6 +1612,14 @@ let state = {
 };
 
 let authMode = 'login';
+let selectedAuthSystem = 'student';
+try {
+  const rememberedAuthSys = localStorage.getItem('fayo_last_auth_system');
+  if (rememberedAuthSys === 'general' || rememberedAuthSys === 'student') {
+    selectedAuthSystem = rememberedAuthSys;
+  }
+} catch (_) {}
+let authSystemExplicitlyChosen = false;
 let offlineQueueSyncInFlight = false;
 const studySessionQueueRetryTimers = Object.create(null);
 const studySessionQueueRetryAttempts = Object.create(null);
@@ -1587,7 +1718,7 @@ function createSafetySnapshot() {
         mistakes: state.mistakes || [],
         subjects: state.subjects || DEFAULT_SUBJECTS,
         examDate: state.examDate || '',
-        generalData: state.generalData || { focusSessions: [], habits: [], goals: [], notes: [], deepWorkTimer: null },
+        generalData: state.generalData || emptyGeneralData(),
         theme: state.theme || 'midnight',
         startPage: state.startPage || 'HOME'
       }));
@@ -1630,12 +1761,16 @@ function recoverFromSafetySnapshotIfNeeded() {
     }
 
     if (allowGeneralRestore && snap.generalData) {
-      state.generalData = state.generalData || { focusSessions: [], habits: [], goals: [], notes: [], deepWorkTimer: null };
+      state.generalData = state.generalData || emptyGeneralData();
       if (!state.generalData.focusSessions?.length && snap.generalData.focusSessions?.length) state.generalData.focusSessions = snap.generalData.focusSessions;
       if (!state.generalData.habits?.length && snap.generalData.habits?.length) state.generalData.habits = snap.generalData.habits;
       if (!state.generalData.goals?.length && snap.generalData.goals?.length) state.generalData.goals = snap.generalData.goals;
       if (!state.generalData.notes?.length && snap.generalData.notes?.length) state.generalData.notes = snap.generalData.notes;
       if (!state.generalData.deepWorkTimer && snap.generalData.deepWorkTimer) state.generalData.deepWorkTimer = snap.generalData.deepWorkTimer;
+      if ((!state.generalData.theme || state.generalData.theme === 'midnight') && snap.generalData.theme) state.generalData.theme = snap.generalData.theme;
+      if (snap.generalData.prefs && (!state.generalData.prefs || !Number(state.generalData.prefs.updatedAt))) {
+        state.generalData.prefs = { displayName: '', defaultPresetMin: 45, dailyGoalMin: 120, updatedAt: 0, ...snap.generalData.prefs };
+      }
     }
   } catch (e) {}
 }
@@ -1665,7 +1800,15 @@ function loadState() {
           habits: parsed.generalData?.habits || [],
           goals: parsed.generalData?.goals || [],
           notes: parsed.generalData?.notes || [],
-          deepWorkTimer: parsed.generalData?.deepWorkTimer || null
+          deepWorkTimer: parsed.generalData?.deepWorkTimer || null,
+          theme: parsed.generalData?.theme || 'midnight',
+          prefs: {
+            displayName: '',
+            defaultPresetMin: 45,
+            dailyGoalMin: 120,
+            updatedAt: 0,
+            ...(parsed.generalData?.prefs || {})
+          }
         },
         generalDataByAccount: parsed.generalDataByAccount && typeof parsed.generalDataByAccount === 'object' ? parsed.generalDataByAccount : {},
         pendingGeneralDeletesByAccount: parsed.pendingGeneralDeletesByAccount && typeof parsed.pendingGeneralDeletesByAccount === 'object' ? parsed.pendingGeneralDeletesByAccount : {},
@@ -1776,7 +1919,7 @@ function saveState() {
 }
 
 // ==================== SUPABASE HELPERS (TIMEOUT + HYBRID FALLBACK) ====================
-async function sbFetch(path, options = {}, timeoutMs = 4500, authSystem = 'student') {
+async function sbFetch(path, options = {}, timeoutMs = 10000, authSystem = 'student') {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -1786,13 +1929,16 @@ async function sbFetch(path, options = {}, timeoutMs = 4500, authSystem = 'stude
       : authSystem === 'student'
         ? state.user?.access_token
         : '';
-    const bearer = isAuthEndpoint ? SUPABASE_KEY : (customToken || SUPABASE_KEY);
+    const optHeaders = options.headers || {};
     const headers = {
       'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + bearer,
       'Content-Type': 'application/json',
-      ...(options.headers || {})
+      ...optHeaders
     };
+    if (!headers['Authorization'] && !headers['authorization']) {
+      const token = isAuthEndpoint ? '' : customToken;
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+    }
     const res = await fetch(SUPABASE_URL + path, { ...options, headers, signal: controller.signal });
     clearTimeout(id);
     const data = await res.json().catch(() => ({}));
@@ -1804,11 +1950,12 @@ async function sbFetch(path, options = {}, timeoutMs = 4500, authSystem = 'stude
 }
 
 function translateAuthError(msg) {
-  if (!msg) return 'ورود انجام نشد. دوباره تلاش کنید.';
+  if (!msg) return 'ورود یا ثبت‌نام انجام نشد. دوباره تلاش کنید.';
   const m = String(msg).toLowerCase();
   if (m.includes('invalid login')) return 'ایمیل یا رمز عبور اشتباه است.';
   if (m.includes('not confirmed')) return 'ایمیل شما هنوز تأیید نشده است؛ لینک تأیید ارسال‌شده به ایمیل را باز کنید.';
-  if (m.includes('already registered')) return 'این ایمیل قبلاً ثبت شده است.';
+  if (m.includes('already registered') || m.includes('already exists')) return 'این ایمیل قبلاً ثبت شده است؛ از بخش «ورود به حساب» وارد شوید.';
+  if (m.includes('signups not allowed') || m.includes('signup_disabled')) return 'ثبت‌نام جدید موقتاً در تنظیمات سرور غیرفعال است.';
   if (m.includes('rate limit') || m.includes('too many') || m.includes('for security purposes')) return 'تعداد درخواست‌ها زیاد است؛ چند دقیقه بعد دوباره تلاش کنید.';
   if (m.includes('password')) return 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
   if (m.includes('email') && m.includes('invalid')) return 'فرمت ایمیل وارد شده معتبر نیست.';
@@ -1816,13 +1963,69 @@ function translateAuthError(msg) {
 }
 
 // ==================== AUTH FLOW ====================
+function updateAuthSystemFields() {
+  const isReg = authMode === 'register';
+  const stuFields = document.getElementById('regStudentFields');
+  const genFields = document.getElementById('regGeneralFields');
+  const nameInp = document.getElementById('authName');
+  const emailInp = document.getElementById('authEmail');
+  if (stuFields) stuFields.style.display = (isReg && selectedAuthSystem === 'student') ? 'grid' : 'none';
+  if (genFields) genFields.style.display = (isReg && selectedAuthSystem === 'general') ? 'grid' : 'none';
+  if (nameInp) {
+    nameInp.placeholder = selectedAuthSystem === 'general'
+      ? 'نام نمایشی در پلنر (اختیاری)'
+      : 'نام و نام خانوادگی (مثلاً: علی رضایی)';
+  }
+  if (emailInp) {
+    emailInp.placeholder = selectedAuthSystem === 'general'
+      ? 'ایمیل شما (مثلاً: planner@gmail.com)'
+      : 'ایمیل شما (مثلاً: student@gmail.com)';
+  }
+}
+
+function setAuthSystem(sys, explicit = false) {
+  const normalized = sys === 'general' ? 'general' : 'student';
+  selectedAuthSystem = normalized;
+  if (explicit) {
+    authSystemExplicitlyChosen = true;
+    try { localStorage.setItem('fayo_last_auth_system', normalized); } catch (_) {}
+  }
+  const stuBtn = document.getElementById('authSysStudentBtn');
+  const genBtn = document.getElementById('authSysGeneralBtn');
+  const subEl = document.getElementById('authSubtitle');
+  const submitBtn = document.getElementById('authSubmitBtn');
+  const offlineBtn = document.getElementById('offlineEnterBtn');
+  if (stuBtn) stuBtn.classList.toggle('active', normalized === 'student');
+  if (genBtn) genBtn.classList.toggle('active', normalized === 'general');
+  if (subEl) {
+    subEl.textContent = normalized === 'general'
+      ? 'سیستم پلنر مستقل برای مدیریت پروژه‌ها، زمان و تصمیم‌ها'
+      : 'سیستم هوشمند مطالعه، برنامه‌ریزی و پیشرفت تحصیلی';
+  }
+  if (submitBtn) {
+    if (authMode === 'login') {
+      submitBtn.textContent = normalized === 'general' ? 'ورود به سیستم پلنر' : 'ورود به سیستم دانش‌آموزی';
+    } else {
+      submitBtn.textContent = normalized === 'general' ? 'ساخت حساب پلنر و ورود' : 'ساخت حساب دانش‌آموزی و ورود';
+    }
+  }
+  if (offlineBtn) {
+    offlineBtn.textContent = normalized === 'general'
+      ? 'ورود آفلاین سیستم پلنر (نت ملی)'
+      : 'ورود آفلاین سیستم دانش‌آموزی (نت ملی)';
+  }
+  const msgEl = document.getElementById('authMsg');
+  if (msgEl && explicit) msgEl.textContent = '';
+  updateAuthSystemFields();
+}
+
 function setAuthMode(mode) {
   authMode = mode;
   document.getElementById('regFields').style.display = mode === 'register' ? 'block' : 'none';
   document.getElementById('authModeLoginBtn').className = mode === 'login' ? 'btn btn-primary' : 'btn btn-ghost';
   document.getElementById('authModeRegBtn').className = mode === 'register' ? 'btn btn-primary' : 'btn btn-ghost';
-  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'ورود به فایو' : 'ساخت حساب و ورود';
   document.getElementById('authMsg').textContent = '';
+  setAuthSystem(selectedAuthSystem, false);
 }
 
 let authSubmitInFlight = false;
@@ -1836,26 +2039,66 @@ async function handleAuthSubmit() {
   const name = nameInput || email.split('@')[0] || 'کاربر فایو';
   const msgEl = document.getElementById('authMsg');
   const submitBtn = document.getElementById('authSubmitBtn');
+  const chosenSystem = selectedAuthSystem === 'general' ? 'general' : 'student';
 
   if (!email || !password) {
     msgEl.textContent = 'لطفاً ایمیل و رمز عبور را وارد کنید.';
     return;
   }
-  msgEl.textContent = 'در حال اتصال به حساب...';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msgEl.textContent = 'فرمت ایمیل وارد شده معتبر نیست.';
+    return;
+  }
+  if (authMode === 'register' && password.length < 6) {
+    msgEl.textContent = 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
+    return;
+  }
+  if (navigator.onLine === false) {
+    msgEl.textContent = 'اینترنت دستگاه قطع است؛ اتصال را برقرار کنید یا از دکمه ورود آفلاین استفاده نمایید.';
+    return;
+  }
+  msgEl.textContent = chosenSystem === 'general'
+    ? 'در حال اتصال به سیستم پلنر...'
+    : 'در حال اتصال به سیستم دانش‌آموزی...';
 
   pendingEnvLogin = null;
   const attemptId = ++authSubmitSeq;
   authSubmitInFlight = true;
   if (submitBtn) submitBtn.disabled = true;
   try {
-    const endpoint = authMode === 'login' ? '/auth/v1/token?grant_type=password' : '/auth/v1/signup';
-    const payload = authMode === 'login'
-      ? { email, password }
-      : { email, password, data: { full_name: name, display_name: name } };
+    const redirectTo = (window.location.origin && window.location.origin !== 'null' && /^https?:/i.test(window.location.origin))
+      ? window.location.origin + window.location.pathname
+      : '';
+    const endpoint = authMode === 'login'
+      ? '/auth/v1/token?grant_type=password'
+      : ('/auth/v1/signup' + (redirectTo ? '?redirect_to=' + encodeURIComponent(redirectTo) : ''));
+    let payload;
+    if (authMode === 'login') {
+      payload = { email, password };
+    } else {
+      const regMeta = {
+        full_name: name,
+        display_name: name,
+        preferred_system: chosenSystem
+      };
+      if (chosenSystem === 'student') {
+        regMeta.grade = document.getElementById('authGrade')?.value || 'دوازدهم';
+        regMeta.major = document.getElementById('authMajor')?.value || 'تجربی';
+      } else {
+        regMeta.planner_preset_min = Math.min(240, Math.max(5, Number(document.getElementById('authGenPresetMin')?.value || 45)));
+        regMeta.planner_daily_goal = Math.min(720, Math.max(15, Number(document.getElementById('authGenDailyGoal')?.value || 120)));
+      }
+      payload = { email, password, data: regMeta };
+    }
 
-    const res = await sbFetch(endpoint, { method: 'POST', body: JSON.stringify(payload) }, 15000, 'public');
-    // Ignore responses from an attempt invalidated by logout or a newer auth flow.
+    let res = await sbFetch(endpoint, { method: 'POST', body: JSON.stringify(payload) }, 20000, 'public');
     if (attemptId !== authSubmitSeq) return;
+    if (res.networkError && !res.timeout && navigator.onLine !== false) {
+      await new Promise(r => setTimeout(r, 600));
+      if (attemptId !== authSubmitSeq) return;
+      res = await sbFetch(endpoint, { method: 'POST', body: JSON.stringify(payload) }, 20000, 'public');
+      if (attemptId !== authSubmitSeq) return;
+    }
 
     if (res.ok && res.data.user && res.data.access_token) {
       const u = res.data.user;
@@ -1864,30 +2107,27 @@ async function handleAuthSubmit() {
         msgEl.textContent = 'هویت حساب دریافتی با ایمیل واردشده مطابقت ندارد. دوباره تلاش کنید.';
         return;
       }
-      const isNewSetup = (authMode === 'register' || !u.user_metadata?.grade);
+      const savedSystem = getPreferredSystem(returnedEmail, u.user_metadata);
+      const targetSystem = (authMode === 'register' || authSystemExplicitlyChosen)
+        ? chosenSystem
+        : (savedSystem || chosenSystem);
+      const isNewSetup = (targetSystem === 'student' && !u.user_metadata?.grade && !(authMode === 'register' && chosenSystem === 'student'));
       const loggedInUser = {
         id: u.id,
         email: returnedEmail,
         name: u.user_metadata?.full_name || name,
         avatar: u.user_metadata?.avatar || '🎓',
-        grade: u.user_metadata?.grade || 'دوازدهم',
-        major: u.user_metadata?.major || 'تجربی',
+        grade: u.user_metadata?.grade || (chosenSystem === 'student' ? (document.getElementById('authGrade')?.value || 'دوازدهم') : 'دوازدهم'),
+        major: u.user_metadata?.major || (chosenSystem === 'student' ? (document.getElementById('authMajor')?.value || 'تجربی') : 'تجربی'),
+        planner_preset_min: Number(u.user_metadata?.planner_preset_min || (chosenSystem === 'general' ? document.getElementById('authGenPresetMin')?.value : 45)) || 45,
+        planner_daily_goal: Number(u.user_metadata?.planner_daily_goal || (chosenSystem === 'general' ? document.getElementById('authGenDailyGoal')?.value : 120)) || 120,
         access_token: res.data.access_token,
         refresh_token: res.data.refresh_token || '',
         token_expires_at: Date.now() + (Number(res.data.expires_in || 3600) * 1000),
         _rotatedAt: Date.now(),
         offline: false
       };
-      // Known account: go straight to its saved environment. First sign-in of an
-      // account (no saved choice anywhere): ask once which environment to use.
-      const savedSystem = getPreferredSystem(returnedEmail, u.user_metadata);
-      if (savedSystem) {
-        enterEnvironmentAfterLogin(savedSystem, loggedInUser, isNewSetup);
-      } else {
-        pendingEnvLogin = { user: loggedInUser, isNewSetup };
-        msgEl.textContent = '';
-        document.getElementById('environmentChooserModal').classList.add('open');
-      }
+      enterEnvironmentAfterLogin(targetSystem, loggedInUser, isNewSetup);
       return;
     }
 
@@ -1897,8 +2137,8 @@ async function handleAuthSubmit() {
     }
     if (res.networkError) {
       msgEl.textContent = res.timeout
-        ? 'پاسخ سرور Supabase در زمان تعیین‌شده نرسید؛ چند لحظه بعد دوباره تلاش کنید.'
-        : 'دسترسی به سرور Supabase برقرار نشد؛ ممکن است مشکل از DNS، شبکه یا آدرس پروژه باشد.';
+        ? 'پاسخ سرور Supabase در زمان تعیین‌شده نرسید؛ می‌توانید چند لحظه بعد دوباره تلاش کنید یا از حالت آفلاین استفاده نمایید.'
+        : 'اتصال شبکه به سرور Supabase با خطا مواجه شد؛ اینترنت/فیلترشکن یا DNS را بررسی کنید یا موقتاً از ورود آفلاین استفاده نمایید.';
       return;
     }
     if (Number(res.status) >= 500 || Number(res.status) === 0) {
@@ -1962,6 +2202,8 @@ async function submitPasswordRecovery() {
   fayoRecoverySubmitting = true;
   if (submitBtn) submitBtn.disabled = true;
   msgEl.textContent = 'در حال ثبت رمز عبور جدید...';
+  const controller = new AbortController();
+  const recTimeout = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch(SUPABASE_URL + '/auth/v1/user', {
       method: 'PUT',
@@ -1970,8 +2212,10 @@ async function submitPasswordRecovery() {
         'Authorization': 'Bearer ' + fayoRecoveryAccessToken,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ password })
+      body: JSON.stringify({ password }),
+      signal: controller.signal
     });
+    clearTimeout(recTimeout);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       msgEl.textContent = data.msg || data.message || data.error_description || 'ثبت رمز جدید انجام نشد؛ لینک ممکن است منقضی شده باشد.';
@@ -2000,6 +2244,7 @@ async function submitPasswordRecovery() {
       state.studentAuth = null;
       state.isAdmin = false;
       state.isPro = false;
+      state.proExpiresAt = null;
     }
     if (matchesRecoveredAccount(state.generalAuth)) state.generalAuth = null;
     saveState();
@@ -2012,8 +2257,10 @@ async function submitPasswordRecovery() {
     setAuthMode('login');
     msgEl.textContent = 'رمز عبور با موفقیت تغییر کرد. اکنون با رمز جدید وارد شوید.';
   } catch (_) {
-    msgEl.textContent = 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
+    clearTimeout(recTimeout);
+    msgEl.textContent = 'ارتباط با سرور برقرار نشد یا زمان درخواست به پایان رسید. دوباره تلاش کنید.';
   } finally {
+    clearTimeout(recTimeout);
     fayoRecoverySubmitting = false;
     if (submitBtn) submitBtn.disabled = false;
   }
@@ -2031,19 +2278,35 @@ async function sendPasswordRecovery() {
     ? window.location.origin + window.location.pathname
     : undefined;
   const endpoint = '/auth/v1/recover' + (redirectTo ? '?redirect_to=' + encodeURIComponent(redirectTo) : '');
+  const controller = new AbortController();
+  const recTimeout = setTimeout(() => controller.abort(), 15000);
   const result = await fetch(SUPABASE_URL + endpoint, {
     method: 'POST',
     headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email })
-  }).then(async r => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
-    .catch(() => ({ ok: false, data: {} }));
+    body: JSON.stringify({ email }),
+    signal: controller.signal
+  }).then(async r => {
+    clearTimeout(recTimeout);
+    return { ok: r.ok, data: await r.json().catch(() => ({})) };
+  }).catch(() => {
+    clearTimeout(recTimeout);
+    return { ok: false, data: {} };
+  });
   msgEl.textContent = result.ok
     ? 'اگر این ایمیل در فایو ثبت شده باشد، لینک بازیابی برای آن ارسال می‌شود.'
     : 'ارسال لینک انجام نشد؛ اتصال و تنظیمات ایمیل Supabase را بررسی کنید.';
 }
 
 function emptyGeneralData() {
-  return { focusSessions: [], habits: [], goals: [], notes: [], deepWorkTimer: null };
+  return {
+    focusSessions: [],
+    habits: [],
+    goals: [],
+    notes: [],
+    deepWorkTimer: null,
+    theme: 'midnight',
+    prefs: { displayName: '', defaultPresetMin: 45, dailyGoalMin: 120, updatedAt: 0 }
+  };
 }
 
 function switchGeneralAccountData(email) {
@@ -2056,10 +2319,20 @@ function switchGeneralAccountData(email) {
   }
   if (current !== target) {
     if (Object.prototype.hasOwnProperty.call(state.generalDataByAccount, target)) {
-      state.generalData = JSON.parse(JSON.stringify(state.generalDataByAccount[target]));
+      const saved = JSON.parse(JSON.stringify(state.generalDataByAccount[target]));
+      state.generalData = {
+        ...emptyGeneralData(),
+        ...saved,
+        prefs: { ...emptyGeneralData().prefs, ...(saved?.prefs || {}) }
+      };
     } else if (!current && !Object.keys(state.generalDataByAccount).length) {
       // Preserve legacy local planner data and associate it with the first account used after this update.
-      state.generalData = state.generalData || emptyGeneralData();
+      const base = emptyGeneralData();
+      state.generalData = {
+        ...base,
+        ...(state.generalData || {}),
+        prefs: { ...base.prefs, ...(state.generalData?.prefs || {}) }
+      };
     } else {
       state.generalData = emptyGeneralData();
     }
@@ -2250,7 +2523,58 @@ window.addEventListener('focus', () => {
 });
 
 function enterOfflineMode() {
-  showToast('برای ورود و همگام‌سازی اطلاعات، ابتدا به اینترنت و حساب Supabase متصل شوید.');
+  const chosenSystem = selectedAuthSystem === 'general' ? 'general' : 'student';
+  const typedEmail = (document.getElementById('authEmail')?.value || '').trim().toLowerCase();
+  const validTyped = typedEmail && typedEmail.includes('@') ? typedEmail : '';
+
+  if (chosenSystem === 'general') {
+    let cachedEmail = '';
+    try { cachedEmail = String(localStorage.getItem('fayo_last_general_email') || '').toLowerCase().trim(); } catch (_) {}
+    const offlineEmail = validTyped || cachedEmail || 'offline@local.fayo';
+    switchGeneralAccountData(offlineEmail);
+    restoreGenTimerState();
+    state.generalAuth = {
+      id: 'offline_general_' + offlineEmail,
+      email: offlineEmail,
+      authenticated: true,
+      offline: true
+    };
+    state.activeSystem = 'general';
+    saveState();
+    document.getElementById('authScreen').style.display = 'none';
+    initAppUI();
+    activateGeneralSpace();
+    const badge = document.getElementById('syncStatusBadge');
+    if (badge) badge.textContent = '📴 آفلاین';
+    showToast('حالت آفلاین سیستم پلنر فعال شد (داده‌ها محلی ذخیره می‌شوند)');
+    return;
+  }
+
+  let cachedStudent = '';
+  try { cachedStudent = String(localStorage.getItem('fayo_last_student_email') || '').toLowerCase().trim(); } catch (_) {}
+  const offlineEmail = validTyped || cachedStudent || 'offline@local.fayo';
+  switchStudentAccountData(offlineEmail);
+  state.studentAuth = { email: offlineEmail, authenticated: true };
+  state.user = {
+    id: 'offline_student_' + offlineEmail,
+    email: offlineEmail,
+    name: offlineEmail === 'offline@local.fayo' ? 'دانش‌آموز آفلاین' : (offlineEmail.split('@')[0] || 'دانش‌آموز آفلاین'),
+    avatar: '🎓',
+    grade: document.getElementById('authGrade')?.value || 'دوازدهم',
+    major: document.getElementById('authMajor')?.value || 'تجربی',
+    offline: true
+  };
+  state.isAdmin = false;
+  state.isPro = false;
+  state.proExpiresAt = null;
+  state.activeSystem = 'student';
+  saveState();
+  document.getElementById('authScreen').style.display = 'none';
+  initAppUI();
+  activateStudentSpace('HOME');
+  const badge = document.getElementById('syncStatusBadge');
+  if (badge) badge.textContent = '📴 آفلاین';
+  showToast('حالت آفلاین سیستم دانش‌آموزی فعال شد (داده‌ها پس از اتصال همگام می‌شوند)');
 }
 
 async function syncProStatusFromSupabase(email) {
@@ -2265,6 +2589,7 @@ async function syncProStatusFromSupabase(email) {
     if (window.fayoProExpiryTimer) clearTimeout(window.fayoProExpiryTimer);
     window.fayoProExpiryTimer = null;
     state.isPro = Boolean(state.isAdmin);
+    state.proExpiresAt = null;
     saveState();
     initAppUI();
     return;
@@ -2274,6 +2599,7 @@ async function syncProStatusFromSupabase(email) {
     if (window.fayoProExpiryTimer) clearTimeout(window.fayoProExpiryTimer);
     window.fayoProExpiryTimer = null;
     state.isPro = true;
+    state.proExpiresAt = null;
     saveState();
     initAppUI();
     return;
@@ -2293,6 +2619,7 @@ async function syncProStatusFromSupabase(email) {
 
   const row = res.data[0] || null;
   const expiry = row?.pro_expires_at ? Date.parse(row.pro_expires_at) : null;
+  state.proExpiresAt = (row?.is_pro && row?.pro_expires_at) ? row.pro_expires_at : null;
   state.isPro = Boolean(row?.is_pro &&
     (expiry === null || (Number.isFinite(expiry) && expiry > Date.now())));
 
@@ -2310,6 +2637,7 @@ async function syncProStatusFromSupabase(email) {
       // outage must not leave expired Pro features enabled indefinitely.
       if (Number.isFinite(expiry) && expiry <= Date.now() + 1000) {
         state.isPro = Boolean(state.isAdmin);
+        state.proExpiresAt = null;
         saveState();
         initAppUI();
       }
@@ -2336,6 +2664,7 @@ function captureStudentAccountData(email) {
     subjects: JSON.parse(JSON.stringify(state.subjects || [...DEFAULT_SUBJECTS])),
     theme: state.theme || 'midnight',
     startPage: state.startPage || 'HOME',
+    studentPrefsUpdatedAt: Number(state.studentPrefsUpdatedAt || 0),
     timer: JSON.parse(JSON.stringify(state.timer || { status: 'idle', subject: '', startTs: 0, accumulatedMs: 0, restStartTs: 0, restDurationMs: 0 }))
   };
   state.studentDataAccountEmail = safeEmail;
@@ -2363,6 +2692,7 @@ function switchStudentAccountData(email) {
         ? JSON.parse(JSON.stringify(saved.subjects)) : [...DEFAULT_SUBJECTS];
       state.theme = saved.theme || 'midnight';
       state.startPage = saved.startPage || 'HOME';
+      state.studentPrefsUpdatedAt = Number(saved.studentPrefsUpdatedAt || 0);
       state.timer = JSON.parse(JSON.stringify(saved.timer || {
         status: 'idle', subject: '', startTs: 0, accumulatedMs: 0, restStartTs: 0, restDurationMs: 0
       }));
@@ -2390,6 +2720,7 @@ function switchStudentAccountData(email) {
     state.subjects = Array.isArray(saved?.subjects) && saved.subjects.length ? JSON.parse(JSON.stringify(saved.subjects)) : [...DEFAULT_SUBJECTS];
     state.theme = saved?.theme || 'midnight';
     state.startPage = saved?.startPage || 'HOME';
+    state.studentPrefsUpdatedAt = Number(saved?.studentPrefsUpdatedAt || 0);
     state.timer = JSON.parse(JSON.stringify(saved?.timer || { status: 'idle', subject: '', startTs: 0, accumulatedMs: 0, restStartTs: 0, restDurationMs: 0 }));
     state.offlineQueueByAccount = state.offlineQueueByAccount || {};
     state.offlineQueue = JSON.parse(JSON.stringify(state.offlineQueueByAccount[target] || []));
@@ -2416,12 +2747,14 @@ function completeLogin(userObj, openSetupAfter = false) {
   saveState();
   document.getElementById('authScreen').style.display = 'none';
   initAppUI();
+  activateStudentSpace('HOME');
   refreshAdminStatus().then(() => syncProStatusFromSupabase(userObj.email)).then(async () => {
     initAppUI();
     if (!userObj.offline) {
       await pullStudyTimerState();
       pullStudySessionsFromSupabase(userObj.email).then(() => syncOfflineQueue());
       pullStudentPlannerFromSupabase(userObj.email).then(() => syncStudentPlannerToSupabase());
+      checkAppUpdatesQuiet();
     }
   });
   recordInstallAndPresence();
@@ -2665,7 +2998,10 @@ function finishPostLoginSetup() {
   state.user.major = newMajor;
   if (newTheme) {
     const tObj = THEMES.find(t => t.id === newTheme);
-    if (!tObj?.pro || state.isPro) state.theme = newTheme;
+    if (!tObj?.pro || state.isPro) {
+      state.theme = newTheme;
+      state.studentPrefsUpdatedAt = Date.now();
+    }
   }
   const localUsers = readLocalAccounts();
   if (localUsers[state.user.email]) {
@@ -2683,6 +3019,7 @@ function finishPostLoginSetup() {
   closeModal('postLoginSetupModal');
   initAppUI();
   upsertRealLeaderboardUser();
+  syncStudentPlannerToSupabase();
   showToast('پروفایل شما با موفقیت ذخیره شد');
 }
 
@@ -2695,11 +3032,15 @@ function saveProfileEdits() {
   const themeVal = document.getElementById('editProfTheme')?.value;
   if (themeVal) {
     const tObj = THEMES.find(t => t.id === themeVal);
-    if (!tObj?.pro || state.isPro) state.theme = themeVal;
+    if (!tObj?.pro || state.isPro) {
+      state.theme = themeVal;
+      state.studentPrefsUpdatedAt = Date.now();
+    }
   }
   saveState();
   initAppUI();
   upsertRealLeaderboardUser();
+  syncStudentPlannerToSupabase();
   showToast('اطلاعات پروفایل به‌روزرسانی شد');
 }
 
@@ -2762,6 +3103,7 @@ function logoutUser() {
   state.studentAuth = null;
   state.isAdmin = false;
   state.isPro = false;
+  state.proExpiresAt = null;
   state.sessions = [];
   state.plans = [];
   state.journals = [];
@@ -2787,6 +3129,7 @@ function logoutUser() {
   } else {
     state.activeSystem = 'student';
     saveState();
+    setAuthSystem('student', true);
     document.getElementById('authScreen').style.display = 'flex';
   }
 }
@@ -2805,6 +3148,7 @@ function logoutSystem(sys) {
       state.generalDataByAccount[generalEmail] = JSON.parse(JSON.stringify(state.generalData || emptyGeneralData()));
     }
     scrubSafetySnapshotForLogout('general', generalEmail);
+    try { localStorage.removeItem('fayo_last_general_email'); } catch (_) {}
     state.generalAuth = null;
     // Keep the signed-out account's data in its isolated account bucket, but
     // remove it from the live view so it cannot remain visible after logout.
@@ -2815,25 +3159,42 @@ function logoutSystem(sys) {
     genTimerSeconds = genTimerPresetMin * 60;
     saveState();
     updateGenTimerUI();
+    closeModal('profileModal');
     // Return to the student workspace only when it still has its own session.
-    // Otherwise show the authentication screen without opening a second login
-    // modal or implying that the signed-out general account is still active.
+    // Otherwise show the authentication screen kept on Planner system.
     if (hasSystemAuth('student')) {
       activateStudentSpace('HOME');
     } else {
-      state.activeSystem = 'student';
+      state.activeSystem = 'general';
       saveState();
+      setAuthSystem('general', true);
       document.getElementById('authScreen').style.display = 'flex';
     }
-    showToast('از حساب سیستم عمومی خارج شدید');
+    showToast('از حساب سیستم پلنر خارج شدید');
   } else {
     logoutUser();
   }
 }
 
 // ==================== APP INIT & NAVIGATION ====================
+function formatProExpiryLabel() {
+  if (!state.isPro) return 'نسخه رایگان';
+  if (state.isAdmin) return '👑 مدیر سیستم (PRO دائمی)';
+  if (state.proExpiresAt) {
+    try {
+      const expStr = new Date(state.proExpiresAt).toLocaleDateString('fa-IR');
+      return `👑 اشتراک PRO فعال تا ${expStr}`;
+    } catch (_) {}
+  }
+  return '👑 اشتراک ویژه PRO فعال (دائمی)';
+}
+
 function initAppUI() {
-  document.body.setAttribute('data-theme', state.theme || 'midnight');
+  const isGeneral = state.activeSystem === 'general';
+  document.body.setAttribute('data-theme', isGeneral ? (state.generalData?.theme || 'midnight') : (state.theme || 'midnight'));
+  const verBadge = document.getElementById('appVersionBadge');
+  if (verBadge) verBadge.textContent = `v${APP_VERSION} (Build ${APP_BUILD})`;
+
   const planBadge = document.getElementById('planBadge');
   if (state.isPro) {
     planBadge.textContent = '👑 PRO';
@@ -2847,28 +3208,38 @@ function initAppUI() {
   const onlineStatBadge = document.getElementById('onlineStatBadge');
   if (onlineStatBadge) {
     const hasOnlineStudent = Boolean(state.user && !state.user.offline && state.user.access_token);
-    const hasOnlineGeneral = Boolean(state.generalAuth && !state.generalAuth.offline && state.generalAuth.access_token);
-    onlineStatBadge.style.display = (hasOnlineStudent || hasOnlineGeneral) ? 'inline-flex' : 'none';
+    onlineStatBadge.style.display = hasOnlineStudent ? 'inline-flex' : 'none';
+  }
+  const syncBadge = document.getElementById('syncStatusBadge');
+  if (syncBadge && ((isGeneral && state.generalAuth?.offline) || (!isGeneral && state.user?.offline))) {
+    syncBadge.textContent = '📴 آفلاین';
   }
   document.getElementById('adminReleasePanel').style.display = state.isAdmin ? 'block' : 'none';
   document.getElementById('proActivateBox').style.display = 'block';
   const proStatusRow = document.getElementById('proActiveStatusRow');
   if (proStatusRow) proStatusRow.style.display = state.isPro ? 'flex' : 'none';
+  const proStatusText = document.getElementById('proActiveStatusText');
+  if (proStatusText) proStatusText.textContent = state.isPro ? ('✅ ' + formatProExpiryLabel()) : '';
   const adminToggleBtn = document.getElementById('adminToggleFreeBtn');
   if (adminToggleBtn) {
     adminToggleBtn.style.display = state.isAdmin ? 'inline-flex' : 'none';
     adminToggleBtn.textContent = state.isPro ? 'بازگشت به حالت رایگان (تست)' : 'فعال‌سازی مجدد PRO مدیر';
   }
 
-  document.getElementById('profAvatarIcon').innerHTML = renderUserAvatarHtml(state.user, 'sm');
+  document.getElementById('profAvatarIcon').innerHTML = isGeneral ? '📅' : renderUserAvatarHtml(state.user, 'sm');
   document.getElementById('profName').innerHTML = `${renderUserAvatarHtml(state.user, 'md')} <span style="margin-right:6px;">${escapeHtml(state.user?.name || 'کاربر فایو')}</span>`;
   const topProfBtn = document.getElementById('topProfileBtn');
   if (topProfBtn) {
-    topProfBtn.innerHTML = `${renderUserAvatarHtml(state.user, 'sm')} <span>${escapeHtml(state.user?.name || 'پروفایل')}</span>`;
+    if (isGeneral) {
+      const gName = state.generalData?.prefs?.displayName || state.generalAuth?.email?.split('@')[0] || 'پروفایل پلنر';
+      topProfBtn.innerHTML = `📅 <span>${escapeHtml(gName)}</span>`;
+    } else {
+      topProfBtn.innerHTML = `${renderUserAvatarHtml(state.user, 'sm')} <span>${escapeHtml(state.user?.name || 'پروفایل')}</span>`;
+    }
   }
   document.getElementById('profEmail').textContent = state.user?.email || '-';
   document.getElementById('profMeta').textContent = `پایه ${state.user?.grade || 'دوازدهم'} • رشته ${state.user?.major || 'تجربی'}`;
-  document.getElementById('profPlanTag').textContent = state.isPro ? '👑 اشتراک ویژه PRO فعال' : 'نسخه رایگان';
+  document.getElementById('profPlanTag').textContent = formatProExpiryLabel();
   document.getElementById('profPlanTag').className = state.isPro ? 'badge pro' : 'badge';
   if (document.getElementById('editProfName')) document.getElementById('editProfName').value = state.user?.name || '';
   if (document.getElementById('editProfGrade')) document.getElementById('editProfGrade').value = state.user?.grade || 'دوازدهم';
@@ -2933,7 +3304,18 @@ function rememberActiveSystemPreference(system) {
 
 function completeGeneralLoginFromSession(userObj) {
   const email = String(userObj.email || '').toLowerCase().trim();
+  if (email) try { localStorage.setItem('fayo_last_general_email', email); } catch (_) {}
   switchGeneralAccountData(email);
+  state.generalData.prefs = state.generalData.prefs || { displayName: '', defaultPresetMin: 45, dailyGoalMin: 120, updatedAt: 0 };
+  if (!Number(state.generalData.prefs.updatedAt)) {
+    state.generalData.prefs.displayName = state.generalData.prefs.displayName || userObj.name || email.split('@')[0] || '';
+    if (Number(userObj.planner_preset_min) > 0) state.generalData.prefs.defaultPresetMin = Number(userObj.planner_preset_min);
+    if (Number(userObj.planner_daily_goal) > 0) state.generalData.prefs.dailyGoalMin = Number(userObj.planner_daily_goal);
+  }
+  if (!state.generalData.deepWorkTimer && Number(state.generalData.prefs.defaultPresetMin) > 0) {
+    genTimerPresetMin = Math.min(240, Math.max(1, Number(state.generalData.prefs.defaultPresetMin)));
+    genTimerSeconds = genTimerPresetMin * 60;
+  }
   restoreGenTimerState();
   state.generalAuth = {
     id: userObj.id, email, authenticated: true,
@@ -3143,6 +3525,22 @@ async function syncGeneralPlannerToSupabase() {
         stampItem(state.generalData.deepWorkTimer);
         rows.push({ id: 'deep_work_timer_' + email, user_email: email, item_type: 'deep_work_timer', payload: state.generalData.deepWorkTimer, iso_date: '', updated_at: new Date(Number(state.generalData.deepWorkTimer.updatedAt)).toISOString() });
       }
+      const gPrefs = state.generalData.prefs || { displayName: '', defaultPresetMin: 45, dailyGoalMin: 120, updatedAt: 0 };
+      const prefsUpdated = Number(gPrefs.updatedAt) || Date.now();
+      rows.push({
+        id: 'general_prefs_' + email,
+        user_email: email,
+        item_type: 'general_prefs',
+        payload: {
+          theme: state.generalData.theme || 'midnight',
+          displayName: gPrefs.displayName || '',
+          defaultPresetMin: Number(gPrefs.defaultPresetMin) || 45,
+          dailyGoalMin: Number(gPrefs.dailyGoalMin) || 120,
+          updatedAt: prefsUpdated
+        },
+        iso_date: '',
+        updated_at: new Date(prefsUpdated).toISOString()
+      });
       // Older local planner records may predate stable item IDs. Persist IDs
       // before upload so a NOT NULL violation cannot reject the whole batch.
       if (assignedStableIds) saveState();
@@ -3152,7 +3550,7 @@ async function syncGeneralPlannerToSupabase() {
           method: 'POST',
           headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify(rows)
-        }, 4500, 'general');
+        }, 10000, 'general');
         if (!result.ok) {
           if (result.networkError || [408, 425, 429].includes(result.status) || result.status >= 500) {
             scheduleGeneralPlannerRetry(email);
@@ -3186,7 +3584,7 @@ async function syncGeneralPlannerToSupabase() {
 async function pullGeneralPlannerFromSupabase(email) {
   if (!email) return;
   const safeEmail = email.toLowerCase().trim();
-  const res = await sbFetch('/rest/v1/general_planner_items?select=*&user_email=eq.' + encodeURIComponent(safeEmail), {}, 4000, 'general');
+  const res = await sbFetch('/rest/v1/general_planner_items?select=*&user_email=eq.' + encodeURIComponent(safeEmail) + '&item_type=in.(focus,habit,goal,note,deep_work_timer,general_prefs)', {}, 10000, 'general');
   if (String(state.generalAuth?.email || '').toLowerCase().trim() !== safeEmail ||
       String(state.generalDataAccountEmail || '').toLowerCase().trim() !== safeEmail) return;
   if (!res.ok || !Array.isArray(res.data)) {
@@ -3202,6 +3600,7 @@ async function pullGeneralPlannerFromSupabase(email) {
     );
     const focus = [], habits = [], goals = [], notes = [];
     let deepTimer = null;
+    let cloudPrefs = null;
     const normalizeCloudPayload = row => {
       const payload = { ...row.payload };
       const rowTime = Date.parse(row.updated_at || '') || 0;
@@ -3216,6 +3615,7 @@ async function pullGeneralPlannerFromSupabase(email) {
       else if (row.item_type === 'goal') goals.push(payload);
       else if (row.item_type === 'note') notes.push(payload);
       else if (row.item_type === 'deep_work_timer') deepTimer = payload;
+      else if (row.item_type === 'general_prefs') cloudPrefs = payload;
     });
     // Resolve conflicts by the item's actual modification timestamp. Local
     // edits made offline must survive a pull of an older cloud snapshot.
@@ -3237,7 +3637,22 @@ async function pullGeneralPlannerFromSupabase(email) {
     state.generalData.goals = mergeById(state.generalData.goals, goals);
     state.generalData.notes = mergeById(state.generalData.notes, notes);
     if (deepTimer && (!state.generalData.deepWorkTimer || Number(deepTimer.updatedAt || 0) > Number(state.generalData.deepWorkTimer.updatedAt || 0))) state.generalData.deepWorkTimer = deepTimer;
+    if (cloudPrefs) {
+      const localPrefsUpdated = Number(state.generalData.prefs?.updatedAt || 0);
+      const cloudPrefsUpdated = Number(cloudPrefs.updatedAt || 0);
+      if (cloudPrefsUpdated > localPrefsUpdated) {
+        const allowedThemes = new Set(['midnight', 'emerald', 'daylight', 'sand']);
+        if (allowedThemes.has(cloudPrefs.theme)) state.generalData.theme = cloudPrefs.theme;
+        state.generalData.prefs = {
+          displayName: String(cloudPrefs.displayName || ''),
+          defaultPresetMin: Number(cloudPrefs.defaultPresetMin) || 45,
+          dailyGoalMin: Number(cloudPrefs.dailyGoalMin) || 120,
+          updatedAt: cloudPrefsUpdated
+        };
+      }
+    }
     saveState();
+    applySpaceChrome(state.activeSystem === 'general');
     restoreGenTimerState();
     renderGeneralView();
   }
@@ -3317,7 +3732,8 @@ async function syncStudentPlannerToSupabasePass() {
       examDate: state.examDate || '',
       theme: state.theme || 'midnight',
       startPage: state.startPage || 'HOME',
-      subjects: Array.isArray(state.subjects) ? state.subjects : [...DEFAULT_SUBJECTS]
+      subjects: Array.isArray(state.subjects) ? state.subjects : [...DEFAULT_SUBJECTS],
+      updatedAt: Number(state.studentPrefsUpdatedAt || 0)
     },
     iso_date: state.examDate || '',
     updated_at: nowIso
@@ -3417,9 +3833,10 @@ async function pullStudentPlannerFromSupabase(email) {
     examDate: state.examDate || '',
     theme: state.theme || 'midnight',
     startPage: state.startPage || 'HOME',
-    subjects: JSON.stringify(state.subjects || [...DEFAULT_SUBJECTS])
+    subjects: JSON.stringify(state.subjects || [...DEFAULT_SUBJECTS]),
+    prefsUpdatedAt: Number(state.studentPrefsUpdatedAt || 0)
   };
-  const res = await sbFetch('/rest/v1/general_planner_items?select=*&user_email=eq.' + encodeURIComponent(safeEmail), {}, 4500);
+  const res = await sbFetch('/rest/v1/general_planner_items?select=*&user_email=eq.' + encodeURIComponent(safeEmail) + '&item_type=like.student_*', {}, 10000);
   if (String(state.user?.email || '').toLowerCase().trim() !== safeEmail ||
       String(state.studentDataAccountEmail || '').toLowerCase().trim() !== safeEmail || state.user?.offline) return;
   if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
@@ -3469,18 +3886,24 @@ async function pullStudentPlannerFromSupabase(email) {
     state.exams = mergeStudentItemsById(state.exams, exams, localBaseline.exams);
     state.mistakes = mergeStudentItemsById(state.mistakes, mistakes, localBaseline.mistakes);
     if (prefs) {
-      if (prefs.examDate && (state.examDate || '') === localBaseline.examDate) state.examDate = prefs.examDate;
-      if (prefs.theme && (state.theme || 'midnight') === localBaseline.theme) {
-        const themeObj = THEMES.find(t => t.id === prefs.theme);
-        if (!themeObj || !themeObj.pro || state.isPro) {
-          state.theme = prefs.theme;
-          document.body.setAttribute('data-theme', prefs.theme);
+      const cloudPrefsTs = Number(prefs.updatedAt || 0);
+      const localPrefsTs = Number(state.studentPrefsUpdatedAt || 0);
+      const cloudWins = !localPrefsTs || cloudPrefsTs >= localPrefsTs;
+      if (cloudWins && Number(state.studentPrefsUpdatedAt || 0) === localBaseline.prefsUpdatedAt) {
+        if (prefs.examDate && (state.examDate || '') === localBaseline.examDate) state.examDate = prefs.examDate;
+        if (prefs.theme && (state.theme || 'midnight') === localBaseline.theme) {
+          const themeObj = THEMES.find(t => t.id === prefs.theme);
+          if (!themeObj || !themeObj.pro || state.isPro) {
+            state.theme = prefs.theme;
+            if (state.activeSystem !== 'general') document.body.setAttribute('data-theme', prefs.theme);
+          }
         }
-      }
-      if (prefs.startPage && state.isPro && (state.startPage || 'HOME') === localBaseline.startPage) state.startPage = prefs.startPage;
-      if (Array.isArray(prefs.subjects) && prefs.subjects.length &&
-          JSON.stringify(state.subjects || [...DEFAULT_SUBJECTS]) === localBaseline.subjects) {
-        state.subjects = [...new Set([...(state.subjects || []), ...prefs.subjects])];
+        if (prefs.startPage && state.isPro && (state.startPage || 'HOME') === localBaseline.startPage) state.startPage = prefs.startPage;
+        if (Array.isArray(prefs.subjects) && prefs.subjects.length &&
+            JSON.stringify(state.subjects || [...DEFAULT_SUBJECTS]) === localBaseline.subjects) {
+          state.subjects = [...new Set([...(state.subjects || []), ...prefs.subjects])];
+        }
+        if (cloudPrefsTs > localPrefsTs) state.studentPrefsUpdatedAt = cloudPrefsTs;
       }
     }
 
@@ -3517,7 +3940,7 @@ async function submitSystemCredentials() {
   const loginRes = await sbFetch('/auth/v1/token?grant_type=password', {
     method: 'POST',
     body: JSON.stringify({ email, password })
-  }, 15000, 'public');
+  }, 20000, 'public');
   // A logout, cancellation, or newer login attempt may have happened while the
   // network request was pending. Never install a session for a stale attempt.
   if (systemAuthAttemptSeq[requestedTarget] !== authAttemptId || pendingSystemTarget !== requestedTarget) return;
@@ -3534,7 +3957,14 @@ async function submitSystemCredentials() {
 
   if (!authOk) return;
   if (requestedTarget === 'general') {
+    if (email) try { localStorage.setItem('fayo_last_general_email', email); } catch (_) {}
     switchGeneralAccountData(email);
+    state.generalData.prefs = state.generalData.prefs || { displayName: '', defaultPresetMin: 45, dailyGoalMin: 120, updatedAt: 0 };
+    if (!Number(state.generalData.prefs.updatedAt)) {
+      state.generalData.prefs.displayName = state.generalData.prefs.displayName || userMeta.full_name || userMeta.display_name || email.split('@')[0] || '';
+      if (Number(userMeta.planner_preset_min) > 0) state.generalData.prefs.defaultPresetMin = Number(userMeta.planner_preset_min);
+      if (Number(userMeta.planner_daily_goal) > 0) state.generalData.prefs.dailyGoalMin = Number(userMeta.planner_daily_goal);
+    }
     // Restore this account's local timer immediately; the cloud pull may later
     // replace it with a newer snapshot, but an empty/offline pull must not leave
     // the previous account's timer variables active or frozen.
@@ -3547,12 +3977,13 @@ async function submitSystemCredentials() {
     if (!isOfflineAuth) {
       await pullGeneralPlannerFromSupabase(email);
       await syncGeneralPlannerToSupabase();
-      // Register this workspace immediately; the periodic refresh also covers
-      // general-only sessions when no student account is signed in.
       recordInstallAndPresence();
     }
     const onlineStatBadge = document.getElementById('onlineStatBadge');
-    if (onlineStatBadge) onlineStatBadge.style.display = (!isOfflineAuth && Boolean(accessToken)) ? 'inline-flex' : 'none';
+    if (onlineStatBadge) {
+      const hasOnlineStudent = Boolean(state.user && !state.user.offline && state.user.access_token);
+      onlineStatBadge.style.display = hasOnlineStudent ? 'inline-flex' : 'none';
+    }
     showToast(isOfflineAuth ? 'ورود محلی به پلنر انجام شد' : 'ورود و همگام‌سازی واقعی پلنر انجام شد');
   } else if (requestedTarget === 'student') {
     const newStudentEmail = String(email || '').toLowerCase().trim();
@@ -3576,6 +4007,7 @@ async function submitSystemCredentials() {
     };
     state.isAdmin = false;
     state.isPro = false;
+    state.proExpiresAt = null;
     saveState();
     scheduleAuthRefresh('student');
     closeModal('systemAuthModal');
@@ -3599,6 +4031,7 @@ async function submitSystemCredentials() {
 function applySpaceChrome(isGeneral) {
   document.body.classList.toggle('general-space', isGeneral);
   document.body.classList.toggle('general-authenticated', isGeneral && hasSystemAuth('general'));
+  document.body.setAttribute('data-theme', isGeneral ? (state.generalData?.theme || 'midnight') : (state.theme || 'midnight'));
   const leagueBadge = document.getElementById('leagueBadge');
   if (leagueBadge) {
     leagueBadge.style.display = isGeneral ? 'none' : 'inline-flex';
@@ -3606,6 +4039,15 @@ function applySpaceChrome(isGeneral) {
   const titleEl = document.querySelector('.top-bar strong');
   if (titleEl) {
     titleEl.textContent = isGeneral ? 'فایو • پلنر' : 'فایو';
+  }
+  const topProfBtn = document.getElementById('topProfileBtn');
+  if (topProfBtn) {
+    if (isGeneral) {
+      const gName = state.generalData?.prefs?.displayName || state.generalAuth?.email?.split('@')[0] || 'پروفایل پلنر';
+      topProfBtn.innerHTML = `📅 <span>${escapeHtml(gName)}</span>`;
+    } else {
+      topProfBtn.innerHTML = `${renderUserAvatarHtml(state.user, 'sm')} <span>${escapeHtml(state.user?.name || 'پروفایل')}</span>`;
+    }
   }
   updateSystemSwitcherUI(isGeneral ? 'general' : 'student');
 }
@@ -3743,6 +4185,7 @@ function addCustomSubject() {
   if (!name) return;
   if (!state.subjects.includes(name)) {
     state.subjects.push(name);
+    state.studentPrefsUpdatedAt = Date.now();
     saveState();
   }
   renderSubjectsDropdowns();
@@ -3862,7 +4305,7 @@ function syncStudyTimerState() {
     const result = await sbFetch('/rest/v1/rpc/fayo_save_timer_state', {
       method: 'POST',
       body: JSON.stringify({ p_timer_state: timerSnapshot })
-    }, 4000);
+    }, 8000);
     if (result && result.ok) {
       clearStudyTimerRetry(email);
     } else if (!result || result.networkError || [408, 425, 429].includes(Number(result.status)) || Number(result.status) >= 500) {
@@ -3883,7 +4326,7 @@ async function pullStudyTimerState() {
   if (!state.user || state.user.offline || !state.user.access_token) return;
   const requestedEmail = String(state.user.email || '').toLowerCase().trim();
   const requestedUserId = String(state.user.id || '');
-  const r = await sbFetch('/rest/v1/rpc/fayo_get_timer_state', { method: 'POST', body: JSON.stringify({}) }, 4000);
+  const r = await sbFetch('/rest/v1/rpc/fayo_get_timer_state', { method: 'POST', body: JSON.stringify({}) }, 8000);
   if (String(state.user?.email || '').toLowerCase().trim() !== requestedEmail ||
       String(state.user?.id || '') !== requestedUserId || state.user?.offline) return;
   if (!r || !r.ok) {
@@ -3893,7 +4336,7 @@ async function pullStudyTimerState() {
     return;
   }
   clearStudyTimerPullRetry(requestedEmail);
-  if (r.data && typeof r.data === 'object' && r.data.status && state.timer.status === 'idle') {
+  if (r.data && typeof r.data === 'object' && r.data.status) {
     const localUpdatedAt = Math.max(0, Number(state.timer.updatedAt) || 0);
     const cloudUpdatedAt = Math.max(0, Number(r.data.updatedAt) || 0);
     // A queued local transition (for example, finishing a session just before
@@ -3902,6 +4345,7 @@ async function pullStudyTimerState() {
       syncStudyTimerState();
       return;
     }
+    if (state.timer.status !== 'idle' && !(cloudUpdatedAt > localUpdatedAt)) return;
     const localSubject = String(state.timer.subject || '').trim();
     const cloudStatus = String(r.data.status || 'idle');
     const preserveLocalSubject = cloudStatus === 'idle' && Boolean(localSubject) &&
@@ -4545,33 +4989,17 @@ async function recordInstallAndPresence() {
       }
     }
 
-    // Each workspace has its own Supabase session. Register presence with
-    // each authenticated identity independently; never borrow the other token.
+    // Register presence only for authenticated Student workspace so the
+    // online student badge reflects actual online students (10s active window).
     const studentSession = state.user;
-    const generalSession = state.generalAuth;
-    const presenceJobs = [];
-    if (studentSession && !studentSession.offline && studentSession.access_token) {
-      presenceJobs.push(sbFetch('/rest/v1/rpc/fayo_v3_app_status', {
-        method: 'POST', body: JSON.stringify({})
-      }, 3500, 'student'));
-    }
-    if (generalSession && !generalSession.offline && generalSession.access_token) {
-      presenceJobs.push(sbFetch('/rest/v1/rpc/fayo_v3_app_status', {
-        method: 'POST', body: JSON.stringify({})
-      }, 3500, 'general'));
-    }
-    if (!presenceJobs.length) return;
-
-    const presenceResults = await Promise.all(presenceJobs);
-    // Only paint a response if at least one of the sessions that initiated
-    // this refresh is still installed; stale requests cannot update a new login.
-    const sameStudentSession = studentSession && state.user === studentSession;
-    const sameGeneralSession = generalSession && state.generalAuth === generalSession;
+    if (!studentSession || studentSession.offline || !studentSession.access_token) return;
+    const res = await sbFetch('/rest/v1/rpc/fayo_v3_app_status', {
+      method: 'POST', body: JSON.stringify({})
+    }, 5000, 'student');
     const onlineEl = document.getElementById('onlineCount');
-    if ((sameStudentSession || sameGeneralSession) && onlineEl) {
-      const validResult = presenceResults.find(res => res.ok && res.data &&
-        typeof res.data.online_count === 'number');
-      if (validResult) onlineEl.textContent = String(Math.max(0, validResult.data.online_count));
+    if (state.user === studentSession && onlineEl && res.ok && res.data &&
+        typeof res.data.online_count === 'number') {
+      onlineEl.textContent = String(Math.max(0, res.data.online_count));
     }
   })();
 
@@ -4584,7 +5012,10 @@ async function recordInstallAndPresence() {
 
 // ==================== RENDER VIEWS ====================
 function getTotalXP() {
-  return state.sessions.reduce((acc, s) => acc + safeNum(s.xp || safeNum(s.minutes) * 2), 0);
+  return state.sessions.reduce((acc, s) => {
+    const computed = safeNum(s.minutes) * 2 + safeNum(s.tests) * 3 + safeNum(s.descriptive) * 4;
+    return acc + (s.xp != null ? safeNum(s.xp) : computed);
+  }, 0);
 }
 
 function getCurrentLeague(xp) {
@@ -5006,8 +5437,10 @@ function addMistake() {
 
 function saveExamDate() {
   state.examDate = document.getElementById('targetExamDate').value;
+  state.studentPrefsUpdatedAt = Date.now();
   saveState();
   renderMoreView();
+  syncStudentPlannerToSupabase();
 }
 
 function selectTheme(id, isProTheme) {
@@ -5022,13 +5455,17 @@ function selectTheme(id, isProTheme) {
     return;
   }
   state.theme = id;
-  document.body.setAttribute('data-theme', id);
+  state.studentPrefsUpdatedAt = Date.now();
+  if (state.activeSystem !== 'general') {
+    document.body.setAttribute('data-theme', id);
+  }
   const profSel = document.getElementById('editProfTheme');
   const setupSel = document.getElementById('setupTheme');
   if (profSel) profSel.value = id;
   if (setupSel) setupSel.value = id;
   saveState();
   renderMoreView();
+  syncStudentPlannerToSupabase();
 }
 
 function changeStartPage(val) {
@@ -5038,7 +5475,9 @@ function changeStartPage(val) {
     return;
   }
   state.startPage = val;
+  state.studentPrefsUpdatedAt = Date.now();
   saveState();
+  syncStudentPlannerToSupabase();
   showToast('صفحه شروع ذخیره شد');
 }
 
@@ -5048,7 +5487,8 @@ function renderMoreView() {
   const realPeersMap = {};
   if (state.user && state.user.email) {
     realPeersMap[state.user.email] = {
-      name: `${renderUserAvatarHtml(state.user, 'sm')} ${escapeHtml(state.user.name || state.user.email.split('@')[0])}`,
+      avatarHtml: renderUserAvatarHtml(state.user, 'sm'),
+      displayName: state.user.name || state.user.email.split('@')[0],
       xp: myXp,
       me: true
     };
@@ -5056,7 +5496,8 @@ function renderMoreView() {
   (state.realLeaderboardCache || []).forEach((row, index) => {
     if (row && !row.is_me) {
       realPeersMap['peer_' + index] = {
-        name: `${escapeHtml(row.avatar || '🎓')} ${escapeHtml(row.full_name || 'کاربر فایو')}`,
+        avatarHtml: `<span>${escapeHtml(row.avatar || '🎓')}</span>`,
+        displayName: row.full_name || 'کاربر فایو',
         xp: Number(row.xp || 0),
         me: false
       };
@@ -5068,7 +5509,7 @@ function renderMoreView() {
     const lg = getCurrentLeague(p.xp);
     return `
       <div class="list-row" style="${p.me ? 'border:1px solid var(--primary);' : ''}">
-        <span>#${i + 1} <strong>${escapeHtml(p.name)}</strong> (${lg.icon} ${lg.name})</span>
+        <span>#${i + 1} ${p.avatarHtml} <strong>${escapeHtml(p.displayName)}</strong> (${lg.icon} ${lg.name})</span>
         <span class="pill">${safeNum(p.xp)} XP</span>
       </div>
     `;
@@ -5549,13 +5990,90 @@ function deleteGeneralNote(id) {
   if (id) queueGeneralPlannerDelete(id);
 }
 
+function selectGeneralTheme(themeId) {
+  const allowed = new Set(['midnight', 'emerald', 'daylight', 'sand']);
+  const chosen = allowed.has(themeId) ? themeId : 'midnight';
+  state.generalData = state.generalData || emptyGeneralData();
+  state.generalData.theme = chosen;
+  state.generalData.prefs = {
+    displayName: '',
+    defaultPresetMin: 45,
+    dailyGoalMin: 120,
+    ...(state.generalData.prefs || {}),
+    updatedAt: Date.now()
+  };
+  if (state.activeSystem === 'general') {
+    document.body.setAttribute('data-theme', chosen);
+  }
+  saveState();
+  syncGeneralPlannerToSupabase();
+}
+
+function saveGeneralProfileEdits() {
+  state.generalData = state.generalData || emptyGeneralData();
+  const displayName = (document.getElementById('editGenProfName')?.value || '').trim();
+  const defaultPresetMin = Math.min(240, Math.max(5, Number(document.getElementById('editGenPresetMin')?.value || 45)));
+  const dailyGoalMin = Math.min(720, Math.max(15, Number(document.getElementById('editGenDailyGoal')?.value || 120)));
+  const themeVal = document.getElementById('editGenTheme')?.value || 'midnight';
+  const allowed = new Set(['midnight', 'emerald', 'daylight', 'sand']);
+  state.generalData.theme = allowed.has(themeVal) ? themeVal : 'midnight';
+  state.generalData.prefs = {
+    displayName,
+    defaultPresetMin,
+    dailyGoalMin,
+    updatedAt: Date.now()
+  };
+  if (!genTimerRunning) {
+    genTimerPresetMin = defaultPresetMin;
+    genTimerSeconds = defaultPresetMin * 60;
+    persistGenTimerState(false);
+  }
+  saveState();
+  applySpaceChrome(state.activeSystem === 'general');
+  renderGeneralView();
+  syncGeneralPlannerToSupabase();
+  showToast('تنظیمات پلنر ذخیره و همگام‌سازی شد');
+}
+
+function exportGeneralCSV() {
+  const sessions = state.generalData?.focusSessions || [];
+  const rows = [['تاریخ میلادی', 'برچسب تاریخ', 'عنوان', 'دسته‌بندی', 'مدت (دقیقه)', 'پیوست', 'نکته کلیدی']];
+  sessions.forEach(s => rows.push([
+    s.isoDate || '', s.date || '', s.name || '', s.category || '', safeNum(s.minutes), s.attachment || '', s.keyPoint || ''
+  ]));
+  const csvCell = value => {
+    let cell = String(value ?? '');
+    if (/^[\s\u0000-\u001f]*[=+@\-]/.test(cell)) cell = "'" + cell;
+    return '"' + cell.replace(/"/g, '""') + '"';
+  };
+  const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fayo-planner-${getLocalIsoDate()}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('خروجی CSV پلنر دانلود شد');
+}
+
 function renderGeneralView() {
   updateGenTimerUI();
   renderPlannerCalendar();
-  const gd = state.generalData;
+  const gd = state.generalData || emptyGeneralData();
   const tagEl = document.getElementById('genAccountTag');
   if (tagEl && state.generalAuth?.email) {
-    tagEl.textContent = 'حساب پلنر: ' + state.generalAuth.email + ' • بدون رتبه‌بندی';
+    tagEl.textContent = 'حساب پلنر: ' + state.generalAuth.email + (state.generalAuth.offline ? ' (آفلاین)' : ' • بدون رتبه‌بندی');
+  }
+  const goalEl = document.getElementById('genDailyGoalStatus');
+  const dailyGoalMin = Math.max(15, Number(gd.prefs?.dailyGoalMin || 120));
+  const todayIso = getLocalIsoDate();
+  const todayFocusMin = (gd.focusSessions || [])
+    .filter(s => (s.isoDate || todayIso) === todayIso)
+    .reduce((a, b) => a + safeNum(b.minutes), 0);
+  if (goalEl) {
+    const pct = Math.min(100, Math.round((todayFocusMin / dailyGoalMin) * 100));
+    goalEl.textContent = `هدف تمرکز امروز: ${todayFocusMin} از ${dailyGoalMin} دقیقه (${pct}٪)`;
   }
   const totalMin = gd.focusSessions.reduce((a, b) => a + safeNum(b.minutes), 0);
 
@@ -5944,7 +6462,9 @@ function restoreBackup(event) {
           habits: mergeRestoredArray(state.generalData?.habits, general.habits),
           goals: mergeRestoredArray(state.generalData?.goals, general.goals),
           notes: mergeRestoredArray(state.generalData?.notes, general.notes),
-          deepWorkTimer: mergedDeepTimer
+          deepWorkTimer: mergedDeepTimer,
+          theme: general.theme || state.generalData?.theme || 'midnight',
+          prefs: { ...emptyGeneralData().prefs, ...(state.generalData?.prefs || {}), ...(general.prefs || {}) }
         };
         state.generalDataAccountEmail = activeGeneralEmail;
         state.generalDataByAccount = state.generalDataByAccount || {};
@@ -6000,20 +6520,39 @@ function restoreBackup(event) {
   reader.readAsText(file);
 }
 
-async function checkAppUpdatesQuiet() {
+function normalizeReleaseRow(row) {
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
+  const buildNum = Number(row.build_number);
+  if (!Number.isFinite(buildNum) || buildNum <= 0) return null;
+  return {
+    version: String(row.version || row.version_name || ''),
+    notes: String(row.notes || row.changelog || ''),
+    download_url: String(row.download_url || ''),
+    build_number: buildNum
+  };
+}
+
+async function fetchLatestReleaseInfo() {
   let localRel = null;
   try {
     const cachedReleaseRaw = localStorage.getItem('fayo_latest_release');
-    const cachedRelease = cachedReleaseRaw ? JSON.parse(cachedReleaseRaw) : null;
-    if (cachedRelease && typeof cachedRelease === 'object' && !Array.isArray(cachedRelease) &&
-        Number.isFinite(Number(cachedRelease.build_number)) && Number(cachedRelease.build_number) > 0) {
-      localRel = cachedRelease;
-    }
-  } catch (_) {
-    // Ignore a malformed cached release; the live Supabase check can still proceed.
-  }
-  const res = await sbFetch('/rest/v1/app_releases?select=*&order=build_number.desc&limit=1', {}, 3500);
-  const rel = (res.ok && Array.isArray(res.data) && res.data[0]) ? res.data[0] : localRel;
+    const parsed = cachedReleaseRaw ? JSON.parse(cachedReleaseRaw) : null;
+    localRel = normalizeReleaseRow(parsed);
+  } catch (_) {}
+
+  const [resA, resB] = await Promise.all([
+    sbFetch('/rest/v1/app_releases?select=*&order=build_number.desc&limit=1', {}, 4500),
+    sbFetch('/rest/v1/fayo_app_releases?select=*&order=build_number.desc&limit=1', {}, 4500)
+  ]);
+  const candidates = [localRel];
+  if (resA.ok && Array.isArray(resA.data) && resA.data[0]) candidates.push(normalizeReleaseRow(resA.data[0]));
+  if (resB.ok && Array.isArray(resB.data) && resB.data[0]) candidates.push(normalizeReleaseRow(resB.data[0]));
+  const valid = candidates.filter(Boolean).sort((a, b) => b.build_number - a.build_number);
+  return valid[0] || null;
+}
+
+async function checkAppUpdatesQuiet() {
+  const rel = await fetchLatestReleaseInfo();
   if (rel && Number(rel.build_number) > APP_BUILD) {
     const infoEl = document.getElementById('latestReleaseInfo');
     if (infoEl) {
@@ -6027,20 +6566,7 @@ async function checkAppUpdatesQuiet() {
 }
 
 async function checkAppUpdates() {
-  let localRel = null;
-  try {
-    const cachedReleaseRaw = localStorage.getItem('fayo_latest_release');
-    const cachedRelease = cachedReleaseRaw ? JSON.parse(cachedReleaseRaw) : null;
-    if (cachedRelease && typeof cachedRelease === 'object' && !Array.isArray(cachedRelease) &&
-        Number.isFinite(Number(cachedRelease.build_number)) && Number(cachedRelease.build_number) > 0) {
-      localRel = cachedRelease;
-    }
-  } catch (_) {
-    // Ignore a malformed cached release; the live Supabase check can still proceed.
-  }
-  const res = await sbFetch('/rest/v1/app_releases?select=*&order=build_number.desc&limit=1', {}, 3500);
-  const rel = (res.ok && Array.isArray(res.data) && res.data[0]) ? res.data[0] : localRel;
-
+  const rel = await fetchLatestReleaseInfo();
   if (rel && Number(rel.build_number) > APP_BUILD) {
     const releaseUrl = safeHttpUrl(rel.download_url);
     document.getElementById('latestReleaseInfo').innerHTML = `
@@ -6082,10 +6608,22 @@ async function publishRelease() {
     if (!hasCurrentAdminSession() || String(state.user.id || '') !== requestedUserId ||
         String(state.user.email || '').toLowerCase().trim() !== requestedEmail ||
         String(state.user.access_token || '') !== requestedToken) return;
-    const result = await sbFetch('/rest/v1/app_releases', {
+    let result = await sbFetch('/rest/v1/app_releases', {
       method: 'POST',
       body: JSON.stringify(payload)
-    }, 6000);
+    }, 8000);
+    if (result && !result.ok && Number(result.status) === 404) {
+      result = await sbFetch('/rest/v1/fayo_app_releases', {
+        method: 'POST',
+        body: JSON.stringify({
+          version_name: version,
+          build_number,
+          download_url,
+          changelog: notes,
+          created_at: payload.created_at
+        })
+      }, 8000);
+    }
 
     // Ignore stale completion after logout/account switch; server RLS remains authoritative.
     if (!hasCurrentAdminSession() || String(state.user.id || '') !== requestedUserId ||
@@ -6105,7 +6643,30 @@ async function publishRelease() {
 }
 
 // ==================== UI HELPERS ====================
-function openProfileModal() { document.getElementById('profileModal').classList.add('open'); }
+function openProfileModal() {
+  const isGeneral = state.activeSystem === 'general';
+  const stuSec = document.getElementById('studentProfileSection');
+  const genSec = document.getElementById('generalProfileSection');
+  if (stuSec) stuSec.style.display = isGeneral ? 'none' : 'block';
+  if (genSec) genSec.style.display = isGeneral ? 'block' : 'none';
+  const iconEl = document.getElementById('profAvatarIcon');
+  if (iconEl) iconEl.innerHTML = isGeneral ? '📅' : renderUserAvatarHtml(state.user, 'sm');
+  if (isGeneral) {
+    const gd = state.generalData || emptyGeneralData();
+    const prefs = gd.prefs || {};
+    const genEmail = state.generalAuth?.email || '-';
+    const genName = prefs.displayName || (genEmail !== '-' ? genEmail.split('@')[0] : 'کاربر پلنر');
+    const nameDisp = document.getElementById('genProfName');
+    const emailDisp = document.getElementById('genProfEmail');
+    if (nameDisp) nameDisp.textContent = genName;
+    if (emailDisp) emailDisp.textContent = genEmail + (state.generalAuth?.offline ? ' (حالت آفلاین)' : '');
+    if (document.getElementById('editGenProfName')) document.getElementById('editGenProfName').value = prefs.displayName || '';
+    if (document.getElementById('editGenPresetMin')) document.getElementById('editGenPresetMin').value = String(prefs.defaultPresetMin || 45);
+    if (document.getElementById('editGenDailyGoal')) document.getElementById('editGenDailyGoal').value = String(prefs.dailyGoalMin || 120);
+    if (document.getElementById('editGenTheme')) document.getElementById('editGenTheme').value = gd.theme || 'midnight';
+  }
+  document.getElementById('profileModal').classList.add('open');
+}
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 function showToast(msg) {
@@ -6128,7 +6689,9 @@ loadState();
   state.isAdmin = false;
 
   let studentReady = false;
-  if (state.user && state.user.refresh_token) {
+  if (state.user && state.user.offline && state.user.email) {
+    studentReady = true;
+  } else if (state.user && state.user.refresh_token) {
     studentReady = await refreshSupabaseSession();
     if (!studentReady && state.user?._refreshNetworkError) {
       // Keep cached account data available during a temporary outage; never use its stale access token.
@@ -6143,7 +6706,9 @@ loadState();
   }
 
   let generalReady = false;
-  if (state.generalAuth && state.generalAuth.refresh_token) {
+  if (state.generalAuth && state.generalAuth.offline && state.generalAuth.email) {
+    generalReady = true;
+  } else if (state.generalAuth && state.generalAuth.refresh_token) {
     generalReady = await refreshGeneralSupabaseSession();
     if (!generalReady && state.generalAuth?._refreshNetworkError) {
       state.generalAuth.offline = true;
@@ -6166,10 +6731,17 @@ loadState();
   const requestedMode = state.activeSystem;
   state.activeSystem = requestedMode === 'general' && generalReady
     ? 'general'
-    : studentReady ? 'student' : generalReady ? 'general' : 'student';
+    : studentReady ? 'student' : generalReady ? 'general' : (requestedMode === 'general' ? 'general' : 'student');
   saveState();
 
   if (!studentReady && !generalReady) {
+    let initialAuthSys = 'student';
+    try {
+      const remembered = localStorage.getItem('fayo_last_auth_system');
+      if (remembered === 'general' || remembered === 'student') initialAuthSys = remembered;
+      else if (requestedMode === 'general') initialAuthSys = 'general';
+    } catch (_) {}
+    setAuthSystem(initialAuthSys, false);
     document.getElementById('authScreen').style.display = 'flex';
     return;
   }
@@ -6177,7 +6749,7 @@ loadState();
   document.getElementById('authScreen').style.display = 'none';
   initAppUI();
 
-  if (studentReady) {
+  if (studentReady && !state.user?.offline) {
     recordInstallAndPresence();
     pullStudyTimerState();
     syncProStatusFromSupabase(state.user.email).then(() => {
@@ -6190,9 +6762,9 @@ loadState();
 
   if (generalReady) {
     restoreGenTimerState();
-    pullGeneralPlannerFromSupabase(state.generalAuth.email).then(() => syncGeneralPlannerToSupabase());
-    // Register the planner-only session immediately after a restored login too.
-    recordInstallAndPresence();
+    if (!state.generalAuth?.offline) {
+      pullGeneralPlannerFromSupabase(state.generalAuth.email).then(() => syncGeneralPlannerToSupabase());
+    }
   }
 
   if (state.activeSystem === 'general') activateGeneralSpace();

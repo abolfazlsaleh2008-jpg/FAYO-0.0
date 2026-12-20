@@ -1,0 +1,24 @@
+راهنمای کوتاه انتشار نسخه نهایی FAYO روی GitHub Pages و Supabase
+====================================================================
+
+۱. به‌روزرسانی دیتابیس Supabase (بدون حذف هیچ داده‌ای):
+   - وارد داشبورد پروژه Supabase با شناسه jxuznfuwfyyczcwzztpd شوید.
+   - به بخش SQL Editor بروید، محتوای فایل FAYO-0.4.3-supabase.sql را کپی و Run کنید.
+   - در خروجی بخش نهایی (L) مطمئن شوید ستون anon_execute برای توابع fayo_* مقدار false دارد.
+
+۲. انتشار فایل‌های استاتیک روی GitHub Pages (مخزن abolfazlsaleh2008-jpg/FAYO-0.0):
+   - فایل ZIP نهایی (FAYO-0.4.3-release.zip) را از حالت فشرده خارج کنید.
+   - فایل‌های اصلی سمت کلاینت شامل موارد زیر را در شاخه اصلی مخزن GitHub قرار دهید و Commit / Push کنید:
+     * index.html
+     * sw.js
+     * manifest.json
+     * icon-192.png
+     * icon-512.png
+   - (بسته کامل شامل فایل‌های مستندات و سرور اختیاری نیز درون ZIP موجود است.)
+   - در تنظیمات مخزن GitHub -> Settings -> Pages مطمئن شوید Source روی شاخه اصلی (root `/`) تنظیم است.
+
+۳. نکات پس از انتشار:
+   - پس از Push، آدرس https://abolfazlsaleh2008-jpg.github.io/FAYO-0.0/ را باز کنید؛
+     Service Worker نسخه v14 به‌طور خودکار کش قبلی را جایگزین می‌کند.
+   - برای اطمینان از ورود کاربران، در Authentication -> URL Configuration پروژه Supabase،
+     آدرس https://abolfazlsaleh2008-jpg.github.io/FAYO-0.0/ را در Redirect URLs بررسی کنید.
