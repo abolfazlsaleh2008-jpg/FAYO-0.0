@@ -5,8 +5,11 @@ const CACHE_NAME = `${CACHE_PREFIX}v15`;
 const SHELL_ASSETS = ['./', './index.html'];
 const OPTIONAL_ASSETS = [
   './manifest.json',
+  './pwa-context.js',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png'
 ];
 const STATIC_ASSETS = [...SHELL_ASSETS, ...OPTIONAL_ASSETS];
 const STATIC_PATHS = new Map(
@@ -32,13 +35,17 @@ async function cacheSuccessfulResponse(cache, request, response) {
   await cache.put(request, response.clone()).catch(() => {});
 }
 
+const shellRequestPath = (request) => new URL(request.url).pathname;
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
     // The application shell is required. If it cannot be fetched, keep the
     // previous worker active instead of activating an incomplete release.
-    await cache.addAll(SHELL_ASSETS);
+    // 'reload' bypasses the HTTP cache so a new release never stores a stale shell.
+    await cache.addAll(SHELL_ASSETS.map((asset) =>
+      new Request(new URL(asset, self.registration.scope).href, { cache: 'reload' })));
 
     // Optional files must not prevent installation if one is temporarily absent.
     await Promise.all(OPTIONAL_ASSETS.map(async (asset) => {
@@ -83,7 +90,10 @@ self.addEventListener('fetch', (event) => {
         const response = hasCachedShell
           ? await fetchWithTimeout(request, NAVIGATION_NETWORK_TIMEOUT_MS)
           : await fetch(request);
-        if (response && response.status === 200 && response.type === 'basic') {
+        const scopePath = new URL('./', self.registration.scope).pathname;
+        const isShell = url.pathname === scopePath || url.pathname === shellRequestPath(shellRequest);
+        if (hasCachedShell && response && response.status >= 500) throw new Error('server error');
+        if (isShell && response && response.status === 200 && response.type === 'basic') {
           await cacheSuccessfulResponse(cache, shellRequest, response);
         }
         return response;
@@ -101,6 +111,7 @@ self.addEventListener('fetch', (event) => {
   // changes become visible; the last good copy is only an offline fallback.
   const networkFirst = url.pathname.endsWith('.html') ||
     url.pathname.endsWith('manifest.json') ||
+    url.pathname.endsWith('pwa-context.js') ||
     url.pathname === new URL('./', self.registration.scope).pathname;
 
   event.respondWith((async () => {
