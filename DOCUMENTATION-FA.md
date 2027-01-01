@@ -16,21 +16,26 @@
 
 ---
 
-## ۲. ساختار بهینه‌شده‌ی مخزن GitHub Pages (۷ فایل نهایی)
+## ۲. ساختار بهینه‌شده‌ی مخزن GitHub Pages (۱۰ فایل نهایی)
 
 | فایل | نقش |
 |------|-----|
 | `index.html` | برنامه اصلی (HTML/CSS/JS)، نسخه `0.4.4` / `Build 8` |
 | `sw.js` | Service Worker برای نصب PWA و کش آفلاین (`fayo-pwa-v15`) |
-| `manifest.json` | تنظیمات PWA (`dir: "rtl"`، `lang: "fa"`، ارجاع آیکون‌های نسبی) |
+| `manifest.json` | تنظیمات PWA (`dir: "rtl"`، `lang: "fa"`، ارجاع به چهار آیکون نسبی شامل maskable) |
 | `icon-192.png` | آیکون اصلی ۱۹۲×۱۹۲ (دست‌نخورده حفظ شده است) |
 | `icon-512.png` | آیکون اصلی ۵۱۲×۵۱۲ (دست‌نخورده حفظ شده است) |
+| `icon-maskable-192.png` | آیکون maskable ۱۹۲×۱۹۲ با حاشیه امن برای اندروید (افزوده‌شده در Build 8) |
+| `icon-maskable-512.png` | آیکون maskable ۵۱۲×۵۱۲ با حاشیه امن برای اندروید (افزوده‌شده در Build 8) |
+| `pwa-context.js` | تصمیم هوشمند ثبت Service Worker؛ در محیط‌های پیش‌نمایش/iframe آن را غیرفعال و unregister می‌کند (افزوده‌شده در Build 8) |
 | `FAYO-0.4.4-supabase.sql` | مهاجرت نهایی، غیرتخریبی و قابل اجرای مجدد Supabase (جایگزین `0.4.2` و `0.4.3`) |
 | `DOCUMENTATION-FA.md` | همین فایل؛ مستندات، ممیزی، نتایج تست و راهنمای انتشار |
 
+علاوه بر ۱۰ فایل بالا، فایل بایگانی مرحله‌ای `FAYO-stage1-fixed.zip` در ریشه مخزن وجود دارد که artifact انتشار محسوب نمی‌شود و پس از تأیید استقرار می‌تواند حذف شود.
+
 ### حفظ آیکون‌ها
-- فایل‌های `icon-192.png` و `icon-512.png` بدون تغییر و جایگزینی حفظ شده‌اند.
-- توصیه آینده: برای جلوگیری از بریدگی در حالت `maskable` اندروید، می‌توانید در نسخه‌های بعدی یک فایل جداگانه با حاشیه امن اضافه کنید.
+- فایل‌های اصلی `icon-192.png` و `icon-512.png` بدون تغییر و جایگزینی حفظ شده‌اند.
+- توصیه‌ی «آیکون maskable جداگانه» در Build 8 اعمال شده است: فایل‌های `icon-maskable-192.png` و `icon-maskable-512.png` با حاشیه امن اضافه و در `manifest.json` با `purpose: "maskable"` ثبت شده‌اند.
 
 ### فایل‌های مخصوص محیط توسعه/سرور (در GitHub Pages نیاز نیستند)
 فایل‌های `package.json`، `server.js`، `metadata.json` و `bun.lock` (و پوشه `public/` شامل فایل‌های پیوست‌شده) فقط برای اجرای پیش‌نمایش در محیط سرور Node.js / AI Studio نگه داشته شده‌اند و در بسته انتشار استاتیک GitHub Pages قرار ندارند.
@@ -64,6 +69,8 @@
   - فیلتر کردن `fayo_get_online_count()` به کاربران دانش‌آموزی (`coalesce(workspace, 'student') = 'student'`). **محدودیت مهم:** کد فعلی رابط کاربری برای نمایش حضور آنلاین از `fayo_v3_app_status()` استفاده می‌کند؛ بنابراین این تغییر به‌تنهایی ثابت نمی‌کند شمارش نمایشی برنامه فقط دانش‌آموزان را حساب می‌کند. تعریف و منطق شمارش داخل `fayo_v3_app_status()` باید در مرحله بعد با ساختار واقعی دیتابیس تطبیق داده شود.
   - بستن دسترسی خواندن ناشناس (`anon`) روی `public.fayo_study_rooms` با حفظ دسترسی `SELECT` برای `authenticated`.
   - قفل‌گذاری پویا روی تمام overloadهای RPCهای `fayo_*` از طریق `pg_proc`، محافظت ستون‌های `is_pro` و `pro_expires_at`، RLS کامل `general_planner_items`، محدودسازی `app_releases` و `fayo_app_releases`، محافظ عدم حذف گزارش‌های `study_sessions` و گاردهای یکنوا برای تایمرها.
+- **ثبت اعلان نسخه Build 8 در دیتابیس زنده:** رکورد نسخه `0.4.4` / `Build 8` در هر دو جدول `app_releases` (id=2) و `fayo_app_releases` (id=2) با لینک دانلود GitHub Pages ثبت شد؛ چون `checkAppUpdatesQuiet` هر دو جدول را می‌خواند، اعلان به‌روزرسانی در کلاینت قابل مشاهده است.
+- **FORCE RLS روی جداول انتشار:** علاوه بر RLS و چهار policy موجود (SELECT برای `authenticated` و INSERT/UPDATE/DELETE برای ادمین)، `FORCE ROW LEVEL SECURITY` روی `app_releases` و `fayo_app_releases` فعال شد تا RLS حتی برای مالک جدول هم اعمال شود. نقش `postgres` در این پروژه `BYPASSRLS` دارد، بنابراین عملیات ادمین (از جمله انتشار نسخه از پنل مدیریتی) بدون تغییر کار می‌کند.
 
 ---
 
@@ -79,8 +86,14 @@
 - جدول `fayo_study_rooms` برای `anon` هنوز `HTTP 200` باز برمی‌گرداند (در `FAYO-0.4.4-supabase.sql` بسته می‌شود).
 - پنجره حضور آنلاین سرور در `fayo_v3_app_status()` برابر ۱۰ ثانیه است؛ بنابراین polling پنج‌ثانیه‌ای کلاینت نباید کاهش یابد.
 
+### وضعیت تأییدشده‌ی دیتابیس زنده (بررسی مستقیم SQL — ۲۰۲۶/۱۲/۳۱)
+- هر ۱۵ جدول عمومی RLS فعال دارند؛ `FORCE ROW LEVEL SECURITY` روی `fayo_profiles`، `general_planner_items`، `app_releases` و `fayo_app_releases` فعال است.
+- هر دو جدول انتشار چهار policy کامل دارند: SELECT برای `authenticated` و INSERT/UPDATE/DELETE فقط برای ادمین (`fayo_is_admin()`).
+- رکورد اعلان نسخه `0.4.4` / `Build 8` در هر دو جدول `app_releases` و `fayo_app_releases` ثبت شده است (لینک دانلود: `https://abolfazlsaleh2008-jpg.github.io/FAYO-0.0/`).
+- توابع کلیدی `fayo_is_admin`، `fayo_get_online_count`، `fayo_v3_app_status` و `fayo_redeem_pro_code` در دیتابیس زنده وجود دارند.
+
 ### NOT TESTED / NEEDS ACCESS (نیازمند اقدام دستی مالک)
-- **اجرای `FAYO-0.4.4-supabase.sql` روی دیتابیس زنده:** در این محیط دسترسی ادمین PostgreSQL/SQL وجود ندارد و SQL روی سرور واقعی اجرا نشده است. پیش از اجرا، باید Policyهای موجود جداول انتشار و وجود ستون‌های اختیاری با شِمای واقعی تطبیق داده شوند؛ این فایل به‌تنهایی تأیید امنیت کامل دیتابیس نیست.
+- **تأیید نهایی بقیه‌ی موارد مهاجرت:** بخش جداول انتشار migrate و تأیید زنده شده است (RLS + چهار policy + FORCE RLS + رکورد Build 8 در هر دو جدول). باقی موارد `FAYO-0.4.4-supabase.sql` — قفل همه‌ی overloadهای RPC از طریق `pg_proc`، محافظت ستون‌های `is_pro`/`pro_expires_at`، بستن anon روی `fayo_study_rooms`، محافظ عدم حذف `study_sessions` و گاردهای یکنوا — نیازمند اجرای کامل فایل SQL (غیرتخریبی و قابل اجرا مجدد) یا ممیزی مستقل است؛ این فایل به‌تنهایی تأیید امنیت کامل دیتابیس نیست.
 - **Push مستقیم به GitHub (`FAYO-0.0`):** اتصال نوشتن احرازهویت‌شده به GitHub در این محیط فعال نیست؛ فایل‌ها باید دستی آپلود و Commit شوند.
 - **بخش‌های غایب در CSV ممیزی ارسالی:** بدنه توابع `fayo_get_install_count`، `fayo_save_study_session`، `fayo_get_leaderboard`، DDL جداول، تریگرها و `pg_policies`.
 - **تست واقعی روی گوشی Android/iOS و Safari آیفون** و **تأیید ورود زنده ایمیل/رمز با لینک Confirm Email**.
@@ -89,12 +102,12 @@
 
 ## ۵. راهنمای کوتاه انتشار
 
-1. **اجرای SQL در Supabase (غیرتخریبی):**
+1. **اجرای SQL در Supabase (غیرتخریبی و قابل اجرا مجدد):**
    - وارد داشبورد پروژه `jxuznfuwfyyczcwzztpd` → `SQL Editor` شوید.
-   - محتوای کامل `FAYO-0.4.4-supabase.sql` را اجرا (Run) کنید.
+   - محتوای کامل `FAYO-0.4.4-supabase.sql` را اجرا (Run) کنید؛ بخش جداول انتشار قبلاً تأیید زنده شده (RLS + policy + FORCE RLS + رکورد Build 8) و اجرای مجدد فایل با آن سازگار است.
    - در خروجی بخش تأیید پایانی مطمئن شوید `anon_execute` برای توابع `fayo_*` مقدار `false` دارد.
 2. **انتشار روی GitHub Pages (`abolfazlsaleh2008-jpg/FAYO-0.0`):**
-   - هر **۷ فایل** بسته `FAYO-0.4.4-github-pages-clean.zip` را در ریشه شاخه `main` قرار دهید و Commit/Push کنید (فایل‌های تکراری/قدیمی قبلی مخزن را می‌توانید پس از اطمینان از پشتیبان پاک کنید).
+   - هر **۱۰ فایل** جدول بخش ۲ را در ریشه شاخه `main` قرار دهید و Commit/Push کنید (فایل‌های تکراری/قدیمی قبلی مخزن را می‌توانید پس از اطمینان از پشتیبان پاک کنید).
    - در `Settings -> Pages` بررسی کنید Source روی `main` و مسیر `/ (root)` باشد.
 3. **بررسی تنظیمات Auth پس از انتشار:**
    - در `Supabase -> Authentication -> URL Configuration` آدرس `https://abolfazlsaleh2008-jpg.github.io/FAYO-0.0/` را برای `Site URL` و `Redirect URLs` تأیید کنید.
